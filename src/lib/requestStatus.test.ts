@@ -1,5 +1,8 @@
 import {
   availableActions,
+  PRIORITY_CODES,
+  priorityTone,
+  reporterLabel,
   canPerform,
   isSlaBreached,
   locationLabel,
@@ -50,7 +53,7 @@ describe('statusQuery', () => {
   });
 
   it('sends every open status for the open filter', () => {
-    expect(statusQuery('open')).toEqual({ 'q[status_in][]': [0, 7, 8, 4, 1, 9] });
+    expect(statusQuery('open')).toEqual({ 'q[status_in][]': [0, 7, 8, 10, 4, 1, 9] });
   });
 });
 
@@ -92,4 +95,27 @@ describe('locationLabel', () => {
     ).toBe('A-101 · Tower A · Suncity');
     expect(locationLabel(request({ property: { id: 1, name: 'Suncity' } }))).toBe('Suncity');
   });
+});
+
+it('supports Emergency without renumbering existing priorities', () => {
+  expect(PRIORITY_CODES).toEqual({ low: 0, normal: 1, high: 2, urgent: 3, emergency: 4 });
+  expect(priorityTone('emergency')).toBe('danger');
+});
+
+it('offers acceptance for Assigned and keeps Accepted work open and startable', () => {
+  expect(primaryAction('assigned')).toBe('accept');
+  expect(secondaryActions('assigned')).toEqual(['decline']);
+  expect(canPerform('accept', 'assigned')).toBe(true);
+  expect(canPerform('decline', 'assigned')).toBe(true);
+  expect(canPerform('accept', 'accepted')).toBe(false);
+  expect(canPerform('decline', 'accepted')).toBe(false);
+  expect(primaryAction('accepted')).toBe('start');
+  expect(statusQuery('accepted')).toEqual({ 'q[status_eq]': 10 });
+});
+
+it('uses the actual reporter and never substitutes the resident for an unavailable recorded reporter', () => {
+  const legacy = { id: 1, status: 'requested', title: 'Leak', created_by: { id: 2, name: 'Flat resident' } } as MaintenanceRequest;
+  expect(reporterLabel(legacy, 'Unknown')).toBe('Flat resident');
+  expect(reporterLabel({ ...legacy, reporter: { id: 3, type: 'Actor', name: 'Gate staff' } }, 'Unknown')).toBe('Gate staff');
+  expect(reporterLabel({ ...legacy, reporter: { id: 3, type: 'Actor', name: null } }, 'Unknown')).toBe('Unknown');
 });
