@@ -1,5 +1,6 @@
 import type { BadgeTone } from '@/components/ui/Badge';
 import type {
+  DeclineReason,
   HoldReason,
   MaintenanceRequest,
   RequestAction,
@@ -19,6 +20,7 @@ export const STATUS_CODES: Record<RequestStatus, number> = {
   acknowledged: 7,
   assigned: 8,
   on_hold: 9,
+  accepted: 10,
 };
 
 export const PRIORITY_CODES: Record<RequestPriority, number> = {
@@ -26,9 +28,10 @@ export const PRIORITY_CODES: Record<RequestPriority, number> = {
   normal: 1,
   high: 2,
   urgent: 3,
+  emergency: 4,
 };
 
-export const TODO_STATUSES: RequestStatus[] = ['requested', 'acknowledged', 'assigned', 'reopen'];
+export const TODO_STATUSES: RequestStatus[] = ['requested', 'acknowledged', 'assigned', 'accepted', 'reopen'];
 
 export const OPEN_STATUSES: RequestStatus[] = [...TODO_STATUSES, 'in_progress', 'on_hold'];
 
@@ -36,7 +39,11 @@ export const HOLD_REASONS: HoldReason[] = [
   'awaiting_parts',
   'awaiting_resident_response',
   'awaiting_vendor_visit',
+  'awaiting_approval',
+  'awaiting_linked_ticket',
 ];
+
+export const DECLINE_REASONS: DeclineReason[] = ['busy', 'not_my_skill', 'off_duty', 'other'];
 
 export type StatusFilter = 'open' | RequestStatus;
 
@@ -45,6 +52,7 @@ export const STATUS_FILTERS: StatusFilter[] = [
   'requested',
   'acknowledged',
   'assigned',
+  'accepted',
   'in_progress',
   'on_hold',
   'reopen',
@@ -61,11 +69,13 @@ export function statusQuery(filter: StatusFilter): Record<string, number | numbe
 
 /** Mirrors the AASM transitions in `Maintenance::RequestStateMachine`. */
 const TRANSITIONS: Record<RequestAction, RequestStatus[]> = {
+  accept: ['assigned'],
+  decline: ['assigned'],
   acknowledge: ['requested', 'reopen'],
-  start: ['assigned', 'requested', 'acknowledged', 'reopen'],
-  hold: ['assigned', 'in_progress'],
+  start: ['assigned', 'accepted', 'requested', 'acknowledged', 'reopen'],
+  hold: ['assigned', 'accepted', 'in_progress'],
   resume: ['on_hold'],
-  resolve: ['in_progress', 'assigned', 'requested', 'acknowledged', 'on_hold'],
+  resolve: ['in_progress', 'assigned', 'accepted', 'requested', 'acknowledged', 'on_hold'],
 };
 
 export function canPerform(action: RequestAction, status: RequestStatus): boolean {
@@ -80,6 +90,7 @@ export function availableActions(status: RequestStatus): RequestAction[] {
 
 /** The single next step a technician most likely wants for this status. */
 export function primaryAction(status: RequestStatus): RequestAction | null {
+  if (status === 'assigned') return 'accept';
   if (status === 'in_progress') return 'resolve';
   if (status === 'on_hold') return 'resume';
   if (canPerform('start', status)) return 'start';
@@ -87,6 +98,8 @@ export function primaryAction(status: RequestStatus): RequestAction | null {
 }
 
 export function secondaryActions(status: RequestStatus): RequestAction[] {
+  // Accept first; expose decline only. Legacy start/hold remain available via API during rollout.
+  if (status === 'assigned') return ['decline'];
   const primary = primaryAction(status);
   return availableActions(status).filter((action) => action !== primary);
 }
@@ -109,7 +122,7 @@ export function statusTone(status: RequestStatus): BadgeTone {
 }
 
 export function priorityTone(priority?: RequestPriority | null): BadgeTone {
-  if (priority === 'urgent') return 'danger';
+  if (priority === 'urgent' || priority === 'emergency') return 'danger';
   if (priority === 'high') return 'warning';
   return 'neutral';
 }
@@ -132,4 +145,9 @@ export function locationLabel(request: MaintenanceRequest): string {
     (part): part is string => Boolean(part && String(part).trim()),
   );
   return Array.from(new Set(parts)).join(' · ');
+}
+
+export function reporterLabel(request: MaintenanceRequest, unknown: string): string {
+  if (request.reporter) return request.reporter.name || unknown;
+  return request.created_by?.name || unknown;
 }
