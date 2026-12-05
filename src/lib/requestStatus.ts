@@ -91,17 +91,21 @@ export function availableActions(status: RequestStatus): RequestAction[] {
 /** The single next step a technician most likely wants for this status. */
 export function primaryAction(status: RequestStatus): RequestAction | null {
   if (status === 'assigned') return 'accept';
+  if (status === 'accepted') return 'start';
   if (status === 'in_progress') return 'resolve';
   if (status === 'on_hold') return 'resume';
   if (canPerform('start', status)) return 'start';
   return null;
 }
 
+/**
+ * Technician-facing secondary actions. Keeps the UI to Take/Pass → Start → Done/Pause → Resume
+ * even when the API still allows additional transitions.
+ */
 export function secondaryActions(status: RequestStatus): RequestAction[] {
-  // Accept first; expose decline only. Legacy start/hold remain available via API during rollout.
   if (status === 'assigned') return ['decline'];
-  const primary = primaryAction(status);
-  return availableActions(status).filter((action) => action !== primary);
+  if (status === 'in_progress') return ['hold'];
+  return [];
 }
 
 export function statusTone(status: RequestStatus): BadgeTone {

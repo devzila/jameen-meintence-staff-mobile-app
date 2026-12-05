@@ -77,8 +77,8 @@
     "greetingName": "ਸਤ ਸ੍ਰੀ ਅਕਾਲ, {{name}}",
     "lead": "ਅੱਜ ਦਾ ਤੁਹਾਡਾ ਕੰਮ ਇਹ ਹੈ।",
     "todo": "ਕਰਨਾ ਹੈ",
-    "inProgress": "ਕੰਮ ਜਾਰੀ",
-    "onHold": "ਰੋਕਿਆ ਹੋਇਆ",
+    "inProgress": "ਕੰਮ ਤੇ",
+    "onHold": "ਰੁਕਿਆ",
     "slaBreached": "SLA ਪਾਰ",
     "priority": "ਉੱਚ ਤਰਜੀਹ",
     "noPriority": "ਇਸ ਵੇਲੇ ਕੋਈ ਜ਼ਰੂਰੀ ਜਾਂ ਉੱਚ ਤਰਜੀਹ ਵਾਲਾ ਕੰਮ ਨਹੀਂ।",
@@ -93,16 +93,17 @@
     "slaBreached": "SLA ਪਾਰ"
   },
   "requestStatus": {
-    "requested": "ਨਵੀਂ",
-    "in_progress": "ਕੰਮ ਜਾਰੀ",
+    "requested": "ਨਵਾਂ ਕੰਮ",
+    "in_progress": "ਕੰਮ ਤੇ",
     "cancelled": "ਰੱਦ",
-    "resolved": "ਹੱਲ ਹੋ ਗਈ",
+    "resolved": "ਪੂਰਾ",
     "reopen": "ਮੁੜ ਖੁੱਲ੍ਹੀ",
     "closed": "ਬੰਦ",
     "draft": "ਡਰਾਫ਼ਟ",
-    "acknowledged": "ਸਵੀਕਾਰ ਕੀਤੀ",
-    "assigned": "ਸੌਂਪੀ ਗਈ",
-    "on_hold": "ਰੋਕੀ ਹੋਈ"
+    "acknowledged": "ਨਵਾਂ ਕੰਮ",
+    "assigned": "ਨਵਾਂ ਕੰਮ",
+    "on_hold": "ਰੁਕਿਆ",
+    "accepted": "ਮੇਰੀ ਸੂਚੀ ਵਿੱਚ"
   },
   "priority": {
     "low": "ਘੱਟ",
@@ -135,25 +136,31 @@
   },
   "actions": {
     "acknowledge": "ਸਵੀਕਾਰ ਕਰੋ",
-    "start": "ਕੰਮ ਸ਼ੁਰੂ ਕਰੋ",
+    "start": "ਕੰਮ ਸ਼ੁਰੂ",
     "hold": "ਰੋਕੋ",
-    "resume": "ਕੰਮ ਮੁੜ ਸ਼ੁਰੂ ਕਰੋ",
-    "resolve": "ਹੱਲ ਹੋਈ ਵਜੋਂ ਨਿਸ਼ਾਨ ਲਾਓ",
+    "resume": "ਮੁੜ ਸ਼ੁਰੂ",
+    "resolve": "ਪੂਰਾ ਚਿੰਨ੍ਹਿਤ ਕਰੋ",
     "holdTitle": "ਕੰਮ ਰੋਕੋ",
     "holdSubtitle": "ਇਹ ਕੰਮ ਕਿਉਂ ਰੁਕਿਆ ਹੈ? ਰੁਕੇ ਰਹਿਣ ਦੌਰਾਨ SLA ਘੜੀ ਰੁਕੀ ਰਹਿੰਦੀ ਹੈ।",
-    "resolveTitle": "ਬੇਨਤੀ ਹੱਲ ਕਰੋ",
+    "resolveTitle": "ਪੂਰਾ ਚਿੰਨ੍ਹਿਤ ਕਰੋ",
     "resolveSubtitle": "ਪੱਕਾ ਕਰੋ ਕਿ ਕੰਮ ਪੂਰਾ ਹੋ ਗਿਆ ਹੈ। ਨਿਵਾਸੀ ਨੂੰ ਸੂਚਿਤ ਕੀਤਾ ਜਾਵੇਗਾ।",
-    "markResolved": "ਹੱਲ ਹੋਈ ਵਜੋਂ ਨਿਸ਼ਾਨ ਲਾਓ",
+    "markResolved": "ਪੂਰਾ ਚਿੰਨ੍ਹਿਤ ਕਰੋ",
     "actualCost": "ਅਸਲ ਲਾਗਤ (ਵਿਕਲਪਿਕ)",
     "actualCostPlaceholder": "ਜਿਵੇਂ 450",
     "failed": "ਬੇਨਤੀ ਅੱਪਡੇਟ ਨਹੀਂ ਹੋ ਸਕੀ",
     "done": {
-      "acknowledge": "ਬੇਨਤੀ ਸਵੀਕਾਰ ਕੀਤੀ ਗਈ",
-      "start": "ਕੰਮ ਸ਼ੁਰੂ ਹੋਇਆ",
-      "hold": "ਬੇਨਤੀ ਰੋਕੀ ਗਈ",
-      "resume": "ਕੰਮ ਮੁੜ ਸ਼ੁਰੂ ਹੋਇਆ",
-      "resolve": "ਬੇਨਤੀ ਹੱਲ ਹੋਈ"
-    }
+      "accept": "ਕੰਮ ਲਿਆ",
+      "decline": "ਕੰਮ ਛੱਡਿਆ",
+      "hold": "ਕੰਮ ਰੁਕਿਆ",
+      "resume": "ਕੰਮ ਮੁੜ ਸ਼ੁਰੂ",
+      "resolve": "ਪੂਰਾ ਚਿੰਨ੍ਹਿਤ",
+      "start": "ਕੰਮ ਸ਼ੁਰੂ",
+      "acknowledge": "ਬੇਨਤੀ ਸਵੀਕਾਰ"
+    },
+    "accept": "ਕੰਮ ਲਓ",
+    "decline": "ਛੱਡੋ",
+    "declineTitle": "ਇਹ ਕੰਮ ਛੱਡੋ",
+    "declineSubtitle": "ਇਹ ਕੰਮ ਕਿਉਂ ਨਹੀਂ ਲੈ ਸਕਦੇ? ਕਾਰਨ ਲੋੜੀਂਦਾ ਹੈ।"
   },
   "activity": {
     "title": "ਗਤੀਵਿਧੀ",

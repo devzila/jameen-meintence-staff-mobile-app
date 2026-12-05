@@ -17,24 +17,25 @@ function request(overrides: Partial<MaintenanceRequest> = {}): MaintenanceReques
 }
 
 describe('request transitions mirror the API state machine', () => {
-  it('offers acknowledge, start, and resolve on a new request', () => {
+  it('keeps API transitions on a new request but only surfaces Start in the UI', () => {
     expect(availableActions('requested')).toEqual(['acknowledge', 'start', 'resolve']);
     expect(primaryAction('requested')).toBe('start');
-    expect(secondaryActions('requested')).toEqual(['acknowledge', 'resolve']);
+    expect(secondaryActions('requested')).toEqual([]);
   });
 
-  it('only allows hold and resolve while work is in progress', () => {
+  it('surfaces Done and Pause while work is in progress', () => {
     expect(availableActions('in_progress')).toEqual(['hold', 'resolve']);
     expect(primaryAction('in_progress')).toBe('resolve');
     expect(secondaryActions('in_progress')).toEqual(['hold']);
   });
 
-  it('resumes or resolves a request on hold', () => {
+  it('surfaces Resume only while on hold', () => {
     expect(availableActions('on_hold')).toEqual(['resume', 'resolve']);
     expect(primaryAction('on_hold')).toBe('resume');
+    expect(secondaryActions('on_hold')).toEqual([]);
   });
 
-  it('allows hold from assigned but not acknowledge', () => {
+  it('allows hold from assigned at the API layer but not acknowledge', () => {
     expect(canPerform('hold', 'assigned')).toBe(true);
     expect(canPerform('acknowledge', 'assigned')).toBe(false);
   });
@@ -43,6 +44,7 @@ describe('request transitions mirror the API state machine', () => {
     for (const status of ['resolved', 'closed', 'cancelled'] as const) {
       expect(availableActions(status)).toEqual([]);
       expect(primaryAction(status)).toBeNull();
+      expect(secondaryActions(status)).toEqual([]);
     }
   });
 });
@@ -102,14 +104,18 @@ it('supports Emergency without renumbering existing priorities', () => {
   expect(priorityTone('emergency')).toBe('danger');
 });
 
-it('offers acceptance for Assigned and keeps Accepted work open and startable', () => {
+it('offers Take/Pass on Assigned and Start only on Accepted', () => {
   expect(primaryAction('assigned')).toBe('accept');
   expect(secondaryActions('assigned')).toEqual(['decline']);
   expect(canPerform('accept', 'assigned')).toBe(true);
   expect(canPerform('decline', 'assigned')).toBe(true);
+  expect(canPerform('start', 'assigned')).toBe(true);
+  expect(canPerform('hold', 'assigned')).toBe(true);
+  expect(canPerform('resolve', 'assigned')).toBe(true);
   expect(canPerform('accept', 'accepted')).toBe(false);
   expect(canPerform('decline', 'accepted')).toBe(false);
   expect(primaryAction('accepted')).toBe('start');
+  expect(secondaryActions('accepted')).toEqual([]);
   expect(statusQuery('accepted')).toEqual({ 'q[status_eq]': 10 });
 });
 

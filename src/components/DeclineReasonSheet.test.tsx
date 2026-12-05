@@ -23,7 +23,7 @@ it('requires a decline reason and submits the selected Busy / skill / duty choic
   const onConfirm = jest.fn();
   const props = { open: true, busy: false, onCancel: jest.fn(), onConfirm };
   const view = await render(<DeclineReasonSheet {...props} />);
-  const decline = view.getByRole('button', { name: 'Decline assignment' });
+  const decline = view.getByRole('button', { name: 'Pass' });
   await fireEvent.press(decline);
   expect(onConfirm).not.toHaveBeenCalled();
   await fireEvent.press(view.getByText('Busy'));
@@ -32,9 +32,9 @@ it('requires a decline reason and submits the selected Busy / skill / duty choic
   await view.rerender(<DeclineReasonSheet {...props} open={false} />);
   await view.rerender(<DeclineReasonSheet {...props} />);
   onConfirm.mockClear();
-  await fireEvent.press(view.getByRole('button', { name: 'Decline assignment' }));
+  await fireEvent.press(view.getByRole('button', { name: 'Pass' }));
   expect(onConfirm).not.toHaveBeenCalled();
   await fireEvent.press(view.getByText('Not my skill'));
-  await fireEvent.press(view.getByRole('button', { name: 'Decline assignment' }));
+  await fireEvent.press(view.getByRole('button', { name: 'Pass' }));
   expect(onConfirm).toHaveBeenCalledWith('not_my_skill');
 });

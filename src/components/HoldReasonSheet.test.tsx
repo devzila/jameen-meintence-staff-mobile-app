@@ -23,7 +23,7 @@ it('requires a choice and submits the selected approval/linked reason through th
   const onConfirm = jest.fn();
   const props = { open: true, busy: false, onCancel: jest.fn(), onConfirm };
   const view = await render(<HoldReasonSheet {...props} />);
-  const hold = view.getByRole('button', { name: 'Put on hold' });
+  const hold = view.getByRole('button', { name: 'Pause' });
   await fireEvent.press(hold);
   expect(onConfirm).not.toHaveBeenCalled();
   await fireEvent.press(view.getByText('Awaiting approval'));
@@ -32,9 +32,9 @@ it('requires a choice and submits the selected approval/linked reason through th
   await view.rerender(<HoldReasonSheet {...props} open={false} />);
   await view.rerender(<HoldReasonSheet {...props} />);
   onConfirm.mockClear();
-  await fireEvent.press(view.getByRole('button', { name: 'Put on hold' }));
+  await fireEvent.press(view.getByRole('button', { name: 'Pause' }));
   expect(onConfirm).not.toHaveBeenCalled();
   await fireEvent.press(view.getByText('Awaiting linked ticket'));
-  await fireEvent.press(view.getByRole('button', { name: 'Put on hold' }));
+  await fireEvent.press(view.getByRole('button', { name: 'Pause' }));
   expect(onConfirm).toHaveBeenCalledWith('awaiting_linked_ticket');
 });

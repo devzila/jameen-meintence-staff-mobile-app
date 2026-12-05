@@ -77,7 +77,7 @@
     "greetingName": "नमस्ते, {{name}}",
     "lead": "आज का आपका काम यह है।",
     "todo": "करना है",
-    "inProgress": "काम जारी",
+    "inProgress": "काम पर",
     "onHold": "रुका हुआ",
     "slaBreached": "SLA पार",
     "priority": "उच्च प्राथमिकता",
@@ -93,16 +93,17 @@
     "slaBreached": "SLA पार"
   },
   "requestStatus": {
-    "requested": "नया",
-    "in_progress": "काम जारी",
+    "requested": "नया काम",
+    "in_progress": "काम पर",
     "cancelled": "रद्द",
-    "resolved": "हल हो गया",
+    "resolved": "पूरा",
     "reopen": "फिर से खुला",
     "closed": "बंद",
     "draft": "ड्राफ़्ट",
-    "acknowledged": "स्वीकार किया",
-    "assigned": "सौंपा गया",
-    "on_hold": "रुका हुआ"
+    "acknowledged": "नया काम",
+    "assigned": "नया काम",
+    "on_hold": "रुका हुआ",
+    "accepted": "मेरी सूची में"
   },
   "priority": {
     "low": "कम",
@@ -137,23 +138,29 @@
     "acknowledge": "स्वीकार करें",
     "start": "काम शुरू करें",
     "hold": "रोकें",
-    "resume": "काम फिर शुरू करें",
-    "resolve": "हल हुआ चिह्नित करें",
+    "resume": "फिर शुरू",
+    "resolve": "पूरा चिह्नित करें",
     "holdTitle": "काम रोकें",
     "holdSubtitle": "यह काम क्यों रुका है? रुके रहने तक SLA घड़ी रुकी रहती है।",
-    "resolveTitle": "अनुरोध हल करें",
+    "resolveTitle": "पूरा चिह्नित करें",
     "resolveSubtitle": "पुष्टि करें कि काम पूरा हो गया है। निवासी को सूचना दी जाएगी।",
-    "markResolved": "हल हुआ चिह्नित करें",
+    "markResolved": "पूरा चिह्नित करें",
     "actualCost": "वास्तविक लागत (वैकल्पिक)",
     "actualCostPlaceholder": "जैसे 450",
     "failed": "अनुरोध अपडेट नहीं हो सका",
     "done": {
-      "acknowledge": "अनुरोध स्वीकार किया गया",
+      "accept": "काम लिया",
+      "decline": "काम छोड़ा",
+      "hold": "काम रोका",
+      "resume": "काम फिर शुरू",
+      "resolve": "पूरा चिह्नित",
       "start": "काम शुरू हुआ",
-      "hold": "अनुरोध रोका गया",
-      "resume": "काम फिर शुरू हुआ",
-      "resolve": "अनुरोध हल हुआ"
-    }
+      "acknowledge": "अनुरोध स्वीकार किया गया"
+    },
+    "accept": "काम लें",
+    "decline": "छोड़ें",
+    "declineTitle": "यह काम छोड़ें",
+    "declineSubtitle": "यह काम क्यों नहीं ले सकते? कारण ज़रूरी है।"
   },
   "activity": {
     "title": "गतिविधि",
