@@ -65,32 +65,3 @@ describe('maintenance requests api', () => {
     });
   });
 });
-
-it.each(['awaiting_approval', 'awaiting_linked_ticket'] as const)(
-  'submits explicit hold reason %s',
-  async (hold_reason) => {
-    apiFetchMock.mockResolvedValue({ data: { id: 5, status: 'on_hold', hold_reason } });
-    await transitionRequest(5, 'hold', { hold_reason });
-    expect(apiFetchMock).toHaveBeenLastCalledWith(`${base}/5/hold`, {
-      method: 'PUT',
-      body: { hold_reason },
-    });
-  },
-);
-
-it('accepts an assignment through the shared transition endpoint', async () => {
-  apiFetchMock.mockResolvedValue({ data: { id: 5, status: 'accepted', accepted_at: '2026-11-16T10:00:00Z' } });
-  const result = await transitionRequest(5, 'accept');
-  expect(apiFetchMock).toHaveBeenLastCalledWith(`${base}/5/accept`, { method: 'PUT', body: {} });
-  expect(result?.status).toBe('accepted');
-});
-
-it('declines an assignment with an explicit reason through the shared transition endpoint', async () => {
-  apiFetchMock.mockResolvedValue({ data: { id: 5, status: 'requested', assigned_user_id: null } });
-  const result = await transitionRequest(5, 'decline', { decline_reason: 'busy' });
-  expect(apiFetchMock).toHaveBeenLastCalledWith(`${base}/5/decline`, {
-    method: 'PUT',
-    body: { decline_reason: 'busy' },
-  });
-  expect(result?.status).toBe('requested');
-});

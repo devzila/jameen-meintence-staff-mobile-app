@@ -103,7 +103,7 @@ export function usePriorityRequests() {
         signal,
         query: {
           'q[status_in][]': codes(OPEN_STATUSES),
-          'q[priority_in][]': [PRIORITY_CODES.high, PRIORITY_CODES.urgent, PRIORITY_CODES.emergency],
+          'q[priority_in][]': [PRIORITY_CODES.high, PRIORITY_CODES.urgent],
         },
       });
       return res.data ?? [];

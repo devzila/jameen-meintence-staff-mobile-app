@@ -90,37 +90,22 @@ function openFromNotificationData(data: Record<string, unknown> | undefined) {
   router.push(route ?? '/requests');
 }
 
-export function registerNotificationNavigation(
-  onNotification?: (data: Record<string, unknown> | undefined) => void,
-) {
+export function registerNotificationNavigation() {
   if (!Notifications) return () => {};
-  let active = true;
-  const open = (data: Record<string, unknown> | undefined) => {
-    if (!active) return;
-    onNotification?.(data);
-    openFromNotificationData(data);
-  };
   void Notifications.getLastNotificationResponseAsync?.()
     .then(async (response) => {
-      if (!active || !response) return;
+      if (!response) return;
       const data = response.notification.request.content.data as
         Record<string, unknown> | undefined;
-      open(data);
+      openFromNotificationData(data);
       await Notifications.clearLastNotificationResponseAsync?.();
     })
     .catch(() => {});
   const response = Notifications.addNotificationResponseReceivedListener((res) => {
     const data = res.notification.request.content.data as Record<string, unknown> | undefined;
-    open(data);
-  });
-  const received = Notifications.addNotificationReceivedListener((notification) => {
-    if (!active) return;
-    const data = notification.request.content.data as Record<string, unknown> | undefined;
-    onNotification?.(data);
+    openFromNotificationData(data);
   });
   return () => {
-    active = false;
     response.remove();
-    received.remove();
   };
 }

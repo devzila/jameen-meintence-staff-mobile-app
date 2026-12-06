@@ -2,7 +2,6 @@ import { PAGE_SIZE, PORTAL } from '@/constants/config';
 import { apiFetch, type QueryValue } from '@/services/api/client';
 import type { ApiItemResponse, ApiListResponse } from '@/types/api';
 import type {
-  DeclineReason,
   HoldReason,
   MaintenanceRequest,
   RequestAction,
@@ -39,7 +38,6 @@ export async function fetchRequest(id: number | string, signal?: AbortSignal) {
 
 export type TransitionParams = {
   hold_reason?: HoldReason;
-  decline_reason?: DeclineReason;
   actual_cost?: string;
 };
 
