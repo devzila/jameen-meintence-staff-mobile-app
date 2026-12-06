@@ -2,7 +2,6 @@ import { useEffect } from 'react';
 import { Stack } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { pickNextRoute, useAuth } from '@/store/auth';
-import { refreshTicketNotification } from '@/features/requests/notificationSync';
 import { hydrateSessionProfile } from '@/features/authentication/session';
 import {
   registerDevicePushSubscription,
@@ -30,9 +29,7 @@ export default function StaffLayout() {
     void registerDevicePushSubscription().catch(() => {
       /* push is optional; a dropped connection must not redbox */
     });
-    return registerNotificationNavigation((data) => {
-      void refreshTicketNotification(queryClient, data);
-    });
+    return registerNotificationNavigation();
   }, [signedIn, queryClient]);
 
   if (!hydrated) return null;

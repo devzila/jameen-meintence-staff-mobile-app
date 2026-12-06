@@ -81,7 +81,7 @@
     "onHold": "On hold",
     "slaBreached": "SLA breached",
     "priority": "High priority",
-    "noPriority": "No high-priority work right now.",
+    "noPriority": "No urgent or high priority work right now.",
     "viewAll": "View all requests",
     "loadFailed": "Could not load your work summary"
   },
@@ -102,28 +102,18 @@
     "draft": "Draft",
     "acknowledged": "Acknowledged",
     "assigned": "Assigned",
-    "on_hold": "On hold",
-    "accepted": "Accepted"
+    "on_hold": "On hold"
   },
   "priority": {
     "low": "Low",
     "normal": "Normal",
     "high": "High",
-    "urgent": "Urgent",
-    "emergency": "Emergency"
+    "urgent": "Urgent"
   },
   "holdReason": {
     "awaiting_parts": "Waiting for parts",
     "awaiting_resident_response": "Waiting for resident",
-    "awaiting_vendor_visit": "Waiting for vendor visit",
-    "awaiting_approval": "Awaiting approval",
-    "awaiting_linked_ticket": "Awaiting linked ticket"
-  },
-  "declineReason": {
-    "busy": "Busy",
-    "not_my_skill": "Not my skill",
-    "off_duty": "Off duty",
-    "other": "Other"
+    "awaiting_vendor_visit": "Waiting for vendor visit"
   },
   "requestDetail": {
     "title": "Request",
@@ -141,8 +131,7 @@
     "actualCost": "Actual cost",
     "attachment": "Attachment",
     "openAttachment": "Open attachment",
-    "loadFailed": "Could not load this request",
-    "acceptedAt": "Accepted at"
+    "loadFailed": "Could not load this request"
   },
   "actions": {
     "acknowledge": "Acknowledge",
@@ -152,8 +141,6 @@
     "resolve": "Mark resolved",
     "holdTitle": "Put on hold",
     "holdSubtitle": "Why is this work paused? The SLA clock pauses while on hold.",
-    "declineTitle": "Decline assignment",
-    "declineSubtitle": "Why can’t you take this job? A reason is required.",
     "resolveTitle": "Resolve request",
     "resolveSubtitle": "Confirm the work is complete. The resident will be notified.",
     "markResolved": "Mark resolved",
@@ -165,12 +152,8 @@
       "start": "Work started",
       "hold": "Request put on hold",
       "resume": "Work resumed",
-      "resolve": "Request resolved",
-      "accept": "Assignment accepted",
-      "decline": "Assignment declined"
-    },
-    "accept": "Accept assignment",
-    "decline": "Decline assignment"
+      "resolve": "Request resolved"
+    }
   },
   "activity": {
     "title": "Activity",

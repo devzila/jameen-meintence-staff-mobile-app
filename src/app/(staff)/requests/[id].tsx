@@ -9,7 +9,7 @@ import {
   Text,
   View,
 } from 'react-native';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { Image } from 'expo-image';
 import { useTranslation } from 'react-i18next';
 import { TopBar } from '@/components/TopBar';
@@ -25,13 +25,12 @@ import { Badge } from '@/components/ui/Badge';
 import { Toast } from '@/components/ui/Toast';
 import { Icon, type IconName } from '@/components/Icon';
 import { PriorityBadge, StatusBadge } from '@/components/StatusBadge';
-import { DeclineReasonSheet } from '@/components/DeclineReasonSheet';
 import { HoldReasonSheet } from '@/components/HoldReasonSheet';
 import { ResolveSheet } from '@/components/ResolveSheet';
 import { ActivityTimeline } from '@/components/ActivityTimeline';
 import { colors, press, radii } from '@/constants/theme';
 import { useAppFonts } from '@/lib/fonts';
-import { isSlaBreached, locationLabel, reporterLabel, primaryAction, secondaryActions } from '@/lib/requestStatus';
+import { isSlaBreached, locationLabel, primaryAction, secondaryActions } from '@/lib/requestStatus';
 import {
   useAddActivity,
   useRequestActivity,
@@ -40,11 +39,9 @@ import {
 } from '@/features/requests/hooks';
 import { toUserMessage } from '@/utils/errors';
 import { formatAvailability, formatDateTime } from '@/utils/format';
-import type { DeclineReason, HoldReason, MaintenanceRequest, RequestAction } from '@/types/maintenance';
+import type { HoldReason, MaintenanceRequest, RequestAction } from '@/types/maintenance';
 
 const ACTION_ICONS: Record<RequestAction, IconName> = {
-  accept: 'check-circle',
-  decline: 'x-circle',
   acknowledge: 'check-circle',
   start: 'play',
   hold: 'pause',
@@ -124,7 +121,6 @@ function Attachment({ request }: { request: MaintenanceRequest }) {
 export default function RequestDetailScreen() {
   const { t } = useTranslation();
   const fonts = useAppFonts();
-  const router = useRouter();
   const params = useLocalSearchParams<{ id: string }>();
   const id = typeof params.id === 'string' ? params.id : '';
   const detail = useRequestDetail(id);
@@ -133,7 +129,6 @@ export default function RequestDetailScreen() {
   const addActivity = useAddActivity(id);
 
   const [holdOpen, setHoldOpen] = useState(false);
-  const [declineOpen, setDeclineOpen] = useState(false);
   const [resolveOpen, setResolveOpen] = useState(false);
   const [sheetError, setSheetError] = useState<string | null>(null);
   const [message, setMessage] = useState('');
@@ -155,22 +150,17 @@ export default function RequestDetailScreen() {
 
   async function run(
     action: RequestAction,
-    extra?: { hold_reason?: HoldReason; decline_reason?: DeclineReason; actual_cost?: string },
+    extra?: { hold_reason?: HoldReason; actual_cost?: string },
   ) {
     setSheetError(null);
     try {
       await transition.mutateAsync({ action, params: extra });
       setHoldOpen(false);
-      setDeclineOpen(false);
       setResolveOpen(false);
       setToast({ message: t(`actions.done.${action}`), tone: 'success' });
-      if (action === 'decline') {
-        if (router.canGoBack()) router.back();
-        else router.replace('/requests');
-      }
     } catch (err) {
       const text = toUserMessage(err, t('actions.failed'));
-      if (action === 'hold' || action === 'resolve' || action === 'decline') setSheetError(text);
+      if (action === 'hold' || action === 'resolve') setSheetError(text);
       else setToast({ message: text, tone: 'danger' });
     }
   }
@@ -179,9 +169,6 @@ export default function RequestDetailScreen() {
     if (action === 'hold') {
       setSheetError(null);
       setHoldOpen(true);
-    } else if (action === 'decline') {
-      setSheetError(null);
-      setDeclineOpen(true);
     } else if (action === 'resolve') {
       setSheetError(null);
       setResolveOpen(true);
@@ -330,17 +317,12 @@ export default function RequestDetailScreen() {
           <DetailRow
             icon="user"
             label={t('requestDetail.raisedBy')}
-            value={reporterLabel(request, t('common.dash'))}
+            value={request.created_by?.name}
           />
           <DetailRow
             icon="clock"
             label={t('requestDetail.raisedAt')}
             value={formatDateTime(request.created_at)}
-          />
-          <DetailRow
-            icon="check-circle"
-            label={t('requestDetail.acceptedAt')}
-            value={formatDateTime(request.accepted_at)}
           />
           <DetailRow
             icon="clock"
@@ -426,13 +408,6 @@ export default function RequestDetailScreen() {
         error={sheetError}
         onCancel={() => setHoldOpen(false)}
         onConfirm={(reason) => void run('hold', { hold_reason: reason })}
-      />
-      <DeclineReasonSheet
-        open={declineOpen}
-        busy={transition.isPending}
-        error={sheetError}
-        onCancel={() => setDeclineOpen(false)}
-        onConfirm={(reason) => void run('decline', { decline_reason: reason })}
       />
       <ResolveSheet
         open={resolveOpen}

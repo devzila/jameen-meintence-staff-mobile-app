@@ -11,19 +11,11 @@ export type RequestStatus =
   | 'draft'
   | 'acknowledged'
   | 'assigned'
-  | 'on_hold'
-  | 'accepted';
+  | 'on_hold';
 
-export type RequestPriority = 'low' | 'normal' | 'high' | 'urgent' | 'emergency';
+export type RequestPriority = 'low' | 'normal' | 'high' | 'urgent';
 
-export type HoldReason =
-  | 'awaiting_resident_response'
-  | 'awaiting_parts'
-  | 'awaiting_vendor_visit'
-  | 'awaiting_approval'
-  | 'awaiting_linked_ticket';
-
-export type DeclineReason = 'busy' | 'not_my_skill' | 'off_duty' | 'other';
+export type HoldReason = 'awaiting_resident_response' | 'awaiting_parts' | 'awaiting_vendor_visit';
 
 export type RequestAttachment = {
   url: string;
@@ -55,7 +47,6 @@ export type MaintenanceRequest = {
   start_date?: string | null;
   completion_date?: string | null;
   resolved_at?: string | null;
-  accepted_at?: string | null;
   acknowledged_at?: string | null;
   created_at?: string | null;
   updated_at?: string | null;
@@ -74,7 +65,6 @@ export type MaintenanceRequest = {
   assigned_user_id?: number | null;
   assigned_user?: BriefUser | null;
   created_by?: BriefUser | null;
-  reporter?: { id: number; type: string; name?: string | null } | null;
   maintainable_type?: string | null;
   maintainable?: Maintainable | null;
   property?: Property | null;
@@ -103,11 +93,4 @@ export type TicketUpdate = {
   created_at: string;
 };
 
-export type RequestAction =
-  | 'accept'
-  | 'decline'
-  | 'acknowledge'
-  | 'start'
-  | 'hold'
-  | 'resume'
-  | 'resolve';
+export type RequestAction = 'acknowledge' | 'start' | 'hold' | 'resume' | 'resolve';
