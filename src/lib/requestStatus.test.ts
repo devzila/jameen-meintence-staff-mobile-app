@@ -50,7 +50,7 @@ describe('statusQuery', () => {
   });
 
   it('sends every open status for the open filter', () => {
-    expect(statusQuery('open')).toEqual({ 'q[status_in][]': [0, 7, 8, 4, 1, 9] });
+    expect(statusQuery('open')).toEqual({ 'q[status_in][]': [0, 7, 8, 10, 4, 1, 9] });
   });
 });
 

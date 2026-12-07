@@ -101,7 +101,8 @@
     "closed": "Closed",
     "draft": "Draft",
     "acknowledged": "Acknowledged",
-    "assigned": "Assigned",
+    "assigned": "New job",
+    "accepted": "On my list",
     "on_hold": "On hold"
   },
   "priority": {
@@ -114,6 +115,12 @@
     "awaiting_parts": "Waiting for parts",
     "awaiting_resident_response": "Waiting for resident",
     "awaiting_vendor_visit": "Waiting for vendor visit"
+  },
+  "declineReason": {
+    "busy": "Currently busy",
+    "not_my_skill": "Outside my skill set",
+    "off_duty": "Off duty",
+    "other": "Other reason"
   },
   "requestDetail": {
     "title": "Request",
@@ -128,6 +135,7 @@
     "responseDue": "Respond by",
     "resolutionDue": "Resolve by",
     "resolvedAt": "Resolved",
+    "acceptedAt": "Accepted",
     "actualCost": "Actual cost",
     "attachment": "Attachment",
     "openAttachment": "Open attachment",
@@ -135,12 +143,16 @@
   },
   "actions": {
     "acknowledge": "Acknowledge",
+    "accept": "Take job",
+    "decline": "Pass",
     "start": "Start work",
     "hold": "Put on hold",
     "resume": "Resume work",
     "resolve": "Mark resolved",
     "holdTitle": "Put on hold",
     "holdSubtitle": "Why is this work paused? The SLA clock pauses while on hold.",
+    "declineTitle": "Pass on this job",
+    "declineSubtitle": "Choose a reason. The job will be returned for reassignment.",
     "resolveTitle": "Resolve request",
     "resolveSubtitle": "Confirm the work is complete. The resident will be notified.",
     "markResolved": "Mark resolved",
@@ -149,6 +161,8 @@
     "failed": "Could not update the request",
     "done": {
       "acknowledge": "Request acknowledged",
+      "accept": "Job accepted",
+      "decline": "Job passed",
       "start": "Work started",
       "hold": "Request put on hold",
       "resume": "Work resumed",
