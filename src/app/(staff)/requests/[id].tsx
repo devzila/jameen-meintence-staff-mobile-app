@@ -25,6 +25,7 @@ import { Badge } from '@/components/ui/Badge';
 import { Toast } from '@/components/ui/Toast';
 import { Icon, type IconName } from '@/components/Icon';
 import { PriorityBadge, StatusBadge } from '@/components/StatusBadge';
+import { DeclineReasonSheet } from '@/components/DeclineReasonSheet';
 import { HoldReasonSheet } from '@/components/HoldReasonSheet';
 import { ResolveSheet } from '@/components/ResolveSheet';
 import { ActivityTimeline } from '@/components/ActivityTimeline';
@@ -39,10 +40,12 @@ import {
 } from '@/features/requests/hooks';
 import { toUserMessage } from '@/utils/errors';
 import { formatAvailability, formatDateTime } from '@/utils/format';
-import type { HoldReason, MaintenanceRequest, RequestAction } from '@/types/maintenance';
+import type { DeclineReason, HoldReason, MaintenanceRequest, RequestAction } from '@/types/maintenance';
 
 const ACTION_ICONS: Record<RequestAction, IconName> = {
   acknowledge: 'check-circle',
+  accept: 'check-circle',
+  decline: 'x-circle',
   start: 'play',
   hold: 'pause',
   resume: 'play',
@@ -130,6 +133,7 @@ export default function RequestDetailScreen() {
 
   const [holdOpen, setHoldOpen] = useState(false);
   const [resolveOpen, setResolveOpen] = useState(false);
+  const [declineOpen, setDeclineOpen] = useState(false);
   const [sheetError, setSheetError] = useState<string | null>(null);
   const [message, setMessage] = useState('');
   const [internal, setInternal] = useState(false);
@@ -150,7 +154,7 @@ export default function RequestDetailScreen() {
 
   async function run(
     action: RequestAction,
-    extra?: { hold_reason?: HoldReason; actual_cost?: string },
+    extra?: { hold_reason?: HoldReason; decline_reason?: DeclineReason; actual_cost?: string },
   ) {
     setSheetError(null);
     try {
@@ -172,6 +176,9 @@ export default function RequestDetailScreen() {
     } else if (action === 'resolve') {
       setSheetError(null);
       setResolveOpen(true);
+    } else if (action === 'decline') {
+      setSheetError(null);
+      setDeclineOpen(true);
     } else {
       void run(action);
     }
@@ -337,6 +344,11 @@ export default function RequestDetailScreen() {
           />
           <DetailRow
             icon="check-circle"
+            label={t('requestDetail.acceptedAt')}
+            value={formatDateTime(request.accepted_at)}
+          />
+          <DetailRow
+            icon="check-circle"
             label={t('requestDetail.resolvedAt')}
             value={formatDateTime(request.resolved_at)}
           />
@@ -402,6 +414,13 @@ export default function RequestDetailScreen() {
         )}
       </Screen>
 
+      <DeclineReasonSheet
+        open={declineOpen}
+        busy={transition.isPending}
+        error={sheetError}
+        onCancel={() => setDeclineOpen(false)}
+        onConfirm={(reason: DeclineReason) => void run('decline', { decline_reason: reason })}
+      />
       <HoldReasonSheet
         open={holdOpen}
         busy={transition.isPending}

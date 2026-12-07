@@ -1,5 +1,6 @@
 import type { BadgeTone } from '@/components/ui/Badge';
 import type {
+  DeclineReason,
   HoldReason,
   MaintenanceRequest,
   RequestAction,
@@ -19,6 +20,7 @@ export const STATUS_CODES: Record<RequestStatus, number> = {
   acknowledged: 7,
   assigned: 8,
   on_hold: 9,
+  accepted: 10,
 };
 
 export const PRIORITY_CODES: Record<RequestPriority, number> = {
@@ -28,9 +30,11 @@ export const PRIORITY_CODES: Record<RequestPriority, number> = {
   urgent: 3,
 };
 
-export const TODO_STATUSES: RequestStatus[] = ['requested', 'acknowledged', 'assigned', 'reopen'];
+export const TODO_STATUSES: RequestStatus[] = ['requested', 'acknowledged', 'assigned', 'accepted', 'reopen'];
 
 export const OPEN_STATUSES: RequestStatus[] = [...TODO_STATUSES, 'in_progress', 'on_hold'];
+
+export const DECLINE_REASONS: DeclineReason[] = ['busy', 'not_my_skill', 'off_duty', 'other'];
 
 export const HOLD_REASONS: HoldReason[] = [
   'awaiting_parts',
@@ -62,10 +66,12 @@ export function statusQuery(filter: StatusFilter): Record<string, number | numbe
 /** Mirrors the AASM transitions in `Maintenance::RequestStateMachine`. */
 const TRANSITIONS: Record<RequestAction, RequestStatus[]> = {
   acknowledge: ['requested', 'reopen'],
-  start: ['assigned', 'requested', 'acknowledged', 'reopen'],
-  hold: ['assigned', 'in_progress'],
+  accept: ['assigned'],
+  decline: ['assigned'],
+  start: ['accepted', 'assigned', 'requested', 'acknowledged', 'reopen'],
+  hold: ['accepted', 'assigned', 'in_progress'],
   resume: ['on_hold'],
-  resolve: ['in_progress', 'assigned', 'requested', 'acknowledged', 'on_hold'],
+  resolve: ['in_progress', 'accepted', 'assigned', 'requested', 'acknowledged', 'on_hold'],
 };
 
 export function canPerform(action: RequestAction, status: RequestStatus): boolean {
@@ -82,6 +88,8 @@ export function availableActions(status: RequestStatus): RequestAction[] {
 export function primaryAction(status: RequestStatus): RequestAction | null {
   if (status === 'in_progress') return 'resolve';
   if (status === 'on_hold') return 'resume';
+  if (status === 'assigned') return 'accept';
+  if (status === 'accepted') return 'start';
   if (canPerform('start', status)) return 'start';
   return null;
 }
@@ -96,6 +104,7 @@ export function statusTone(status: RequestStatus): BadgeTone {
     case 'resolved':
     case 'closed':
       return 'success';
+    case 'accepted':
     case 'in_progress':
       return 'info';
     case 'on_hold':
