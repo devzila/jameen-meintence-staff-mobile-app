@@ -14,21 +14,12 @@
         "NSCameraUsageDescription": "Jameen Maintenance uses the camera to take your profile photo.",
         "NSPhotoLibraryUsageDescription": "Jameen Maintenance uses your photo library to set your profile photo.",
         "ITSAppUsesNonExemptEncryption": false,
-        "CFBundleLocalizations": [
-          "en",
-          "hi",
-          "bn",
-          "mr",
-          "pa",
-          "te",
-          "kn",
-          "ta",
-          "ml"
-        ]
+        "CFBundleLocalizations": ["en", "hi", "bn", "mr", "pa", "te", "kn", "ta", "ml"]
       }
     },
     "android": {
       "package": "app.jameen.maintenance",
+      "versionCode": 2,
       "softwareKeyboardLayoutMode": "resize",
       "intentFilters": [
         {
@@ -46,10 +37,7 @@
               "pathPrefix": "/reset-password"
             }
           ],
-          "category": [
-            "BROWSABLE",
-            "DEFAULT"
-          ]
+          "category": ["BROWSABLE", "DEFAULT"]
         }
       ],
       "adaptiveIcon": {
@@ -99,28 +87,8 @@
         "expo-localization",
         {
           "supportedLocales": {
-            "ios": [
-              "en",
-              "hi",
-              "bn",
-              "mr",
-              "pa",
-              "te",
-              "kn",
-              "ta",
-              "ml"
-            ],
-            "android": [
-              "en",
-              "hi",
-              "bn",
-              "mr",
-              "pa",
-              "te",
-              "kn",
-              "ta",
-              "ml"
-            ]
+            "ios": ["en", "hi", "bn", "mr", "pa", "te", "kn", "ta", "ml"],
+            "android": ["en", "hi", "bn", "mr", "pa", "te", "kn", "ta", "ml"]
           }
         }
       ]
