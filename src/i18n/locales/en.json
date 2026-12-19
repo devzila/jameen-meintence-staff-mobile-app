@@ -82,7 +82,7 @@
     "slaBreached": "SLA breached",
     "priority": "High priority",
     "noPriority": "No urgent or high priority work right now.",
-    "viewAll": "View all requests",
+    "viewAll": "View all high priority",
     "loadFailed": "Could not load your work summary"
   },
   "requests": {
@@ -201,6 +201,10 @@
     "editProfile": "Edit profile",
     "language": "Language",
     "changePassword": "Change password",
+    "alerts": "Job alerts",
+    "alertsOn": "On",
+    "alertsBanner": "Job alerts are off",
+    "alertsTurnOn": "Turn on",
     "devices": "Active devices",
     "signOut": "Sign out",
     "languageTitle": "Language",

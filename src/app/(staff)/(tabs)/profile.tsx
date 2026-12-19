@@ -15,11 +15,13 @@ import { SectionLabel } from '@/components/ui/SectionLabel';
 import { NavRow } from '@/components/ui/NavRow';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { Icon } from '@/components/Icon';
+import { JobAlertsNotice } from '@/components/JobAlertsNotice';
 import { colors } from '@/constants/theme';
 import { appName } from '@/constants/config';
 import { useAuth } from '@/store/auth';
 import { useOrg } from '@/store/org';
 import { localeNativeName, useLocale } from '@/store/locale';
+import { usePushAlerts } from '@/store/pushAlerts';
 import { useAppFonts } from '@/lib/fonts';
 import { useProfile } from '@/features/profile/hooks';
 import { signOut } from '@/features/authentication/signOut';
@@ -34,6 +36,7 @@ export default function ProfileScreen() {
   const slug = useOrg((s) => s.slug);
   const locale = useLocale((s) => s.locale);
   const profile = useProfile();
+  const pushStatus = usePushAlerts((s) => s.status);
   const [signingOut, setSigningOut] = useState(false);
 
   const staff = profile.data ?? cachedStaff;
@@ -133,7 +136,11 @@ export default function ProfileScreen() {
         </Card>
 
         <SectionLabel>{t('profile.settingsSection')}</SectionLabel>
+        <JobAlertsNotice />
         <Card style={styles.card}>
+          {pushStatus === 'on' ? (
+            <NavRow icon="bell" title={t('profile.alerts')} meta={t('profile.alertsOn')} />
+          ) : null}
           <NavRow
             icon="edit"
             title={t('profile.editProfile')}

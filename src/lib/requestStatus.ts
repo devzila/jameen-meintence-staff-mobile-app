@@ -34,6 +34,9 @@ export const TODO_STATUSES: RequestStatus[] = ['requested', 'acknowledged', 'ass
 
 export const OPEN_STATUSES: RequestStatus[] = [...TODO_STATUSES, 'in_progress', 'on_hold'];
 
+/** All open, plus resolved jobs that stay visible until the resident confirms. */
+const OPEN_LIST_STATUSES: RequestStatus[] = [...OPEN_STATUSES, 'resolved'];
+
 export const DECLINE_REASONS: DeclineReason[] = ['busy', 'not_my_skill', 'off_duty', 'other'];
 
 export const HOLD_REASONS: HoldReason[] = [
@@ -42,36 +45,62 @@ export const HOLD_REASONS: HoldReason[] = [
   'awaiting_vendor_visit',
 ];
 
-export type StatusFilter = 'open' | RequestStatus;
+export type StatusFilter = 'open' | 'todo' | 'breached' | 'priority' | RequestStatus;
 
 export const STATUS_FILTERS: StatusFilter[] = [
   'open',
+  'todo',
+  'priority',
+  'breached',
   'requested',
   'acknowledged',
   'assigned',
+  'accepted',
   'in_progress',
   'on_hold',
   'reopen',
   'resolved',
 ];
 
-/** Ransack query params for a list filter. */
-export function statusQuery(filter: StatusFilter): Record<string, number | number[]> {
+const statusCodes = (statuses: readonly RequestStatus[]) => statuses.map((s) => STATUS_CODES[s]);
+
+/** Ransack query params for a list filter. Home counts use the same queries. */
+export function statusQuery(
+  filter: StatusFilter,
+): Record<string, number | boolean | number[]> {
   if (filter === 'open') {
-    return { 'q[status_in][]': OPEN_STATUSES.map((s) => STATUS_CODES[s]) };
+    return { 'q[status_in][]': statusCodes(OPEN_LIST_STATUSES) };
+  }
+  if (filter === 'todo') {
+    return { 'q[status_in][]': statusCodes(TODO_STATUSES) };
+  }
+  if (filter === 'breached') {
+    return {
+      'q[status_in][]': statusCodes(OPEN_STATUSES),
+      'q[sla_breached_eq]': true,
+    };
+  }
+  if (filter === 'priority') {
+    return {
+      'q[status_in][]': statusCodes(OPEN_STATUSES),
+      'q[priority_in][]': [PRIORITY_CODES.high, PRIORITY_CODES.urgent],
+    };
   }
   return { 'q[status_eq]': STATUS_CODES[filter] };
 }
 
-/** Mirrors the AASM transitions in `Maintenance::RequestStateMachine`. */
+/**
+ * Steps the staff app offers. Narrower than the API state machine: a job only
+ * shows the action for the step it is on.
+ */
 const TRANSITIONS: Record<RequestAction, RequestStatus[]> = {
   acknowledge: ['requested', 'reopen'],
   accept: ['assigned'],
   decline: ['assigned'],
-  start: ['accepted', 'assigned', 'requested', 'acknowledged', 'reopen'],
-  hold: ['accepted', 'assigned', 'in_progress'],
+  start: ['accepted'],
+  hold: ['in_progress'],
   resume: ['on_hold'],
-  resolve: ['in_progress', 'accepted', 'assigned', 'requested', 'acknowledged', 'on_hold'],
+  resolve: ['in_progress'],
 };
 
 export function canPerform(action: RequestAction, status: RequestStatus): boolean {
@@ -90,7 +119,7 @@ export function primaryAction(status: RequestStatus): RequestAction | null {
   if (status === 'on_hold') return 'resume';
   if (status === 'assigned') return 'accept';
   if (status === 'accepted') return 'start';
-  if (canPerform('start', status)) return 'start';
+  if (status === 'requested' || status === 'reopen') return 'acknowledge';
   return null;
 }
 

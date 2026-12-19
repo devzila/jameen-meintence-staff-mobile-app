@@ -42,4 +42,4 @@ Send the `company-slug` header on every portal request except `GET /companies/:s
 
 ## Reset password
 
-Email links target `/reset-password?token=...&company-slug=...`. The app handles both `https://maintenance.jameen.com/reset-password` (Android app link) and `jameen-maintenance://reset-password`. Token lifetime is **1 hour**.
+Email links target `/reset-password?token=...&company-slug=...`. Production mail uses `https://maintenance.jameen.com/reset-password` and staging mail uses `https://maintenance-staging.jameen.com/reset-password`. Android app links and iOS associated domains are registered for both hosts, and the app also handles `jameen-maintenance://reset-password`. Token lifetime is **1 hour**. The phone opens the app from those https links only after each host serves its Android asset links and Apple app site association file.

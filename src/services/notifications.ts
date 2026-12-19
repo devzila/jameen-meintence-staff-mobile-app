@@ -1,4 +1,4 @@
-import { Platform } from 'react-native';
+import { Linking, Platform } from 'react-native';
 import { isRunningInExpoGo } from 'expo';
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
@@ -10,6 +10,7 @@ import {
   unregisterExpoPushSubscription,
 } from '@/services/api/notifications';
 import { getPushToken, savePushToken } from '@/services/secureStorage';
+import { usePushAlerts } from '@/store/pushAlerts';
 
 const notificationsUnavailableInExpoGo = Platform.OS === 'android' && isRunningInExpoGo();
 
@@ -50,23 +51,58 @@ async function ensureAndroidChannel() {
   });
 }
 
-export async function registerDevicePushSubscription(): Promise<string | null> {
-  if (!Notifications) return null;
-  await ensureAndroidChannel();
-  const { status } = await Notifications.requestPermissionsAsync({
-    ios: { allowAlert: true, allowBadge: true, allowSound: true },
-  });
-  if (status !== 'granted') return null;
-  const projectId = Constants.expoConfig?.extra?.eas?.projectId as string | undefined;
-  const token = await Notifications.getExpoPushTokenAsync(projectId ? { projectId } : undefined);
-  if (!token?.data) return null;
-  await savePushToken(token.data);
+function markPushAlerts(status: 'on' | 'off') {
+  usePushAlerts.getState().setStatus(status);
+  return status;
+}
+
+async function openSystemSettings() {
   try {
-    await registerExpoPushSubscription(token.data);
+    await Linking.openSettings();
   } catch {
-    /* re-posted on the next app start */
+    /* settings are unavailable on this device */
   }
-  return token.data;
+}
+
+/** Registers this phone when alerts are allowed. Prompts only when `requestPermission` is set. */
+export async function syncDevicePushSubscription(requestPermission = false): Promise<'on' | 'off'> {
+  if (!Notifications) return markPushAlerts('off');
+  await ensureAndroidChannel();
+  let permission = await Notifications.getPermissionsAsync();
+  if (permission.status !== 'granted' && requestPermission && permission.canAskAgain !== false) {
+    permission = await Notifications.requestPermissionsAsync({
+      ios: { allowAlert: true, allowBadge: true, allowSound: true },
+    });
+  }
+  if (permission.status !== 'granted') return markPushAlerts('off');
+
+  try {
+    const projectId = Constants.expoConfig?.extra?.eas?.projectId as string | undefined;
+    const token = await Notifications.getExpoPushTokenAsync(projectId ? { projectId } : undefined);
+    if (!token?.data) return markPushAlerts('off');
+    await savePushToken(token.data);
+    await registerExpoPushSubscription(token.data);
+    return markPushAlerts('on');
+  } catch {
+    return markPushAlerts('off');
+  }
+}
+
+/** Asks for permission, or opens system settings when the phone will not ask again. */
+export async function turnOnJobAlerts(): Promise<void> {
+  if (!Notifications) {
+    await openSystemSettings();
+    return;
+  }
+  const current = await Notifications.getPermissionsAsync();
+  if (current.status !== 'granted' && current.canAskAgain === false) {
+    await openSystemSettings();
+    return;
+  }
+  const result = await syncDevicePushSubscription(true);
+  if (result === 'on') return;
+  const after = await Notifications.getPermissionsAsync();
+  if (after.status !== 'granted') await openSystemSettings();
 }
 
 /** Best effort: deactivate this device's subscription before the session is cleared. */

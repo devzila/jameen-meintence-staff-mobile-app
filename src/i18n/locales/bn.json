@@ -82,7 +82,7 @@
     "slaBreached": "SLA অতিক্রান্ত",
     "priority": "উচ্চ অগ্রাধিকার",
     "noPriority": "এখন কোনো জরুরি বা উচ্চ অগ্রাধিকারের কাজ নেই।",
-    "viewAll": "সব অনুরোধ দেখুন",
+    "viewAll": "সব উচ্চ অগ্রাধিকার দেখুন",
     "loadFailed": "কাজের সারাংশ লোড করা যায়নি"
   },
   "requests": {
@@ -101,7 +101,8 @@
     "closed": "বন্ধ",
     "draft": "খসড়া",
     "acknowledged": "স্বীকৃত",
-    "assigned": "নির্ধারিত",
+    "assigned": "নতুন কাজ",
+    "accepted": "আমার তালিকায়",
     "on_hold": "স্থগিত"
   },
   "priority": {
@@ -114,6 +115,12 @@
     "awaiting_parts": "যন্ত্রাংশের অপেক্ষা",
     "awaiting_resident_response": "বাসিন্দার অপেক্ষা",
     "awaiting_vendor_visit": "ভেন্ডরের আসার অপেক্ষা"
+  },
+  "declineReason": {
+    "busy": "এখন ব্যস্ত",
+    "not_my_skill": "আমার দক্ষতার বাইরে",
+    "off_duty": "ডিউটিতে নেই",
+    "other": "অন্য কারণ"
   },
   "requestDetail": {
     "title": "অনুরোধ",
@@ -128,6 +135,7 @@
     "responseDue": "উত্তরের সময়সীমা",
     "resolutionDue": "সমাধানের সময়সীমা",
     "resolvedAt": "সমাধান হয়েছে",
+    "acceptedAt": "গ্রহণ করা হয়েছে",
     "actualCost": "প্রকৃত খরচ",
     "attachment": "সংযুক্তি",
     "openAttachment": "সংযুক্তি খুলুন",
@@ -135,12 +143,16 @@
   },
   "actions": {
     "acknowledge": "স্বীকার করুন",
+    "accept": "কাজ নিন",
+    "decline": "ছেড়ে দিন",
     "start": "কাজ শুরু করুন",
     "hold": "স্থগিত করুন",
     "resume": "আবার কাজ শুরু করুন",
     "resolve": "সমাধান হিসেবে চিহ্নিত করুন",
     "holdTitle": "কাজ স্থগিত করুন",
     "holdSubtitle": "এই কাজ কেন থেমে আছে? স্থগিত থাকাকালীন SLA ঘড়ি থেমে থাকে।",
+    "declineTitle": "এই কাজ ছেড়ে দিন",
+    "declineSubtitle": "একটি কারণ বেছে নিন। কাজটি আবার বণ্টনের জন্য ফেরত যাবে।",
     "resolveTitle": "অনুরোধের সমাধান",
     "resolveSubtitle": "নিশ্চিত করুন যে কাজ শেষ হয়েছে। বাসিন্দাকে জানানো হবে।",
     "markResolved": "সমাধান হিসেবে চিহ্নিত করুন",
@@ -149,6 +161,8 @@
     "failed": "অনুরোধ আপডেট করা যায়নি",
     "done": {
       "acknowledge": "অনুরোধ স্বীকৃত হয়েছে",
+      "accept": "কাজ নেওয়া হয়েছে",
+      "decline": "কাজ ছেড়ে দেওয়া হয়েছে",
       "start": "কাজ শুরু হয়েছে",
       "hold": "অনুরোধ স্থগিত হয়েছে",
       "resume": "কাজ আবার শুরু হয়েছে",
@@ -187,6 +201,10 @@
     "editProfile": "প্রোফাইল সম্পাদনা",
     "language": "ভাষা",
     "changePassword": "পাসওয়ার্ড বদলান",
+    "alerts": "কাজের সতর্কতা",
+    "alertsOn": "চালু",
+    "alertsBanner": "কাজের সতর্কতা বন্ধ আছে",
+    "alertsTurnOn": "চালু করুন",
     "devices": "সক্রিয় ডিভাইস",
     "signOut": "সাইন আউট",
     "languageTitle": "ভাষা",
