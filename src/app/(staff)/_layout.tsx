@@ -1,12 +1,14 @@
 import { useEffect } from 'react';
+import { AppState } from 'react-native';
 import { Stack } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { pickNextRoute, useAuth } from '@/store/auth';
 import { hydrateSessionProfile } from '@/features/authentication/session';
 import {
-  registerDevicePushSubscription,
   registerNotificationNavigation,
+  syncDevicePushSubscription,
 } from '@/services/notifications';
+import { usePushAlerts } from '@/store/pushAlerts';
 import { useStoresHydrated } from '@/store/hydration';
 import { SafeRedirect } from '@/components/SafeRedirect';
 
@@ -23,13 +25,19 @@ export default function StaffLayout() {
   useEffect(() => {
     if (!signedIn) {
       queryClient.clear();
+      usePushAlerts.getState().setStatus('unknown');
       return;
     }
     void hydrateSessionProfile();
-    void registerDevicePushSubscription().catch(() => {
-      /* push is optional; a dropped connection must not redbox */
+    void syncDevicePushSubscription(true);
+    const stopNavigation = registerNotificationNavigation();
+    const appState = AppState.addEventListener('change', (next) => {
+      if (next === 'active') void syncDevicePushSubscription(false);
     });
-    return registerNotificationNavigation();
+    return () => {
+      stopNavigation();
+      appState.remove();
+    };
   }, [signedIn, queryClient]);
 
   if (!hydrated) return null;

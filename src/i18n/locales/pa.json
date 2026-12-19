@@ -82,7 +82,7 @@
     "slaBreached": "SLA ਪਾਰ",
     "priority": "ਉੱਚ ਤਰਜੀਹ",
     "noPriority": "ਇਸ ਵੇਲੇ ਕੋਈ ਜ਼ਰੂਰੀ ਜਾਂ ਉੱਚ ਤਰਜੀਹ ਵਾਲਾ ਕੰਮ ਨਹੀਂ।",
-    "viewAll": "ਸਾਰੀਆਂ ਬੇਨਤੀਆਂ ਵੇਖੋ",
+    "viewAll": "ਸਾਰੀ ਉੱਚ ਤਰਜੀਹ ਵੇਖੋ",
     "loadFailed": "ਕੰਮ ਦਾ ਸਾਰ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕਿਆ"
   },
   "requests": {
@@ -101,7 +101,8 @@
     "closed": "ਬੰਦ",
     "draft": "ਡਰਾਫ਼ਟ",
     "acknowledged": "ਸਵੀਕਾਰ ਕੀਤੀ",
-    "assigned": "ਸੌਂਪੀ ਗਈ",
+    "assigned": "ਨਵਾਂ ਕੰਮ",
+    "accepted": "ਮੇਰੀ ਸੂਚੀ ਵਿੱਚ",
     "on_hold": "ਰੋਕੀ ਹੋਈ"
   },
   "priority": {
@@ -114,6 +115,12 @@
     "awaiting_parts": "ਪੁਰਜ਼ਿਆਂ ਦੀ ਉਡੀਕ",
     "awaiting_resident_response": "ਨਿਵਾਸੀ ਦੀ ਉਡੀਕ",
     "awaiting_vendor_visit": "ਵੈਂਡਰ ਦੇ ਆਉਣ ਦੀ ਉਡੀਕ"
+  },
+  "declineReason": {
+    "busy": "ਇਸ ਵੇਲੇ ਰੁੱਝਿਆ ਹਾਂ",
+    "not_my_skill": "ਮੇਰੀ ਮੁਹਾਰਤ ਤੋਂ ਬਾਹਰ",
+    "off_duty": "ਡਿਊਟੀ ਉੱਤੇ ਨਹੀਂ",
+    "other": "ਹੋਰ ਕਾਰਨ"
   },
   "requestDetail": {
     "title": "ਬੇਨਤੀ",
@@ -128,6 +135,7 @@
     "responseDue": "ਜਵਾਬ ਦੀ ਮਿਆਦ",
     "resolutionDue": "ਹੱਲ ਦੀ ਮਿਆਦ",
     "resolvedAt": "ਹੱਲ ਕੀਤੀ",
+    "acceptedAt": "ਸਵੀਕਾਰ ਕੀਤਾ",
     "actualCost": "ਅਸਲ ਲਾਗਤ",
     "attachment": "ਅਟੈਚਮੈਂਟ",
     "openAttachment": "ਅਟੈਚਮੈਂਟ ਖੋਲ੍ਹੋ",
@@ -135,12 +143,16 @@
   },
   "actions": {
     "acknowledge": "ਸਵੀਕਾਰ ਕਰੋ",
+    "accept": "ਕੰਮ ਲਓ",
+    "decline": "ਛੱਡੋ",
     "start": "ਕੰਮ ਸ਼ੁਰੂ ਕਰੋ",
     "hold": "ਰੋਕੋ",
     "resume": "ਕੰਮ ਮੁੜ ਸ਼ੁਰੂ ਕਰੋ",
     "resolve": "ਹੱਲ ਹੋਈ ਵਜੋਂ ਨਿਸ਼ਾਨ ਲਾਓ",
     "holdTitle": "ਕੰਮ ਰੋਕੋ",
     "holdSubtitle": "ਇਹ ਕੰਮ ਕਿਉਂ ਰੁਕਿਆ ਹੈ? ਰੁਕੇ ਰਹਿਣ ਦੌਰਾਨ SLA ਘੜੀ ਰੁਕੀ ਰਹਿੰਦੀ ਹੈ।",
+    "declineTitle": "ਇਹ ਕੰਮ ਛੱਡੋ",
+    "declineSubtitle": "ਇੱਕ ਕਾਰਨ ਚੁਣੋ। ਕੰਮ ਦੁਬਾਰਾ ਸੌਂਪਣ ਲਈ ਵਾਪਸ ਭੇਜਿਆ ਜਾਵੇਗਾ।",
     "resolveTitle": "ਬੇਨਤੀ ਹੱਲ ਕਰੋ",
     "resolveSubtitle": "ਪੱਕਾ ਕਰੋ ਕਿ ਕੰਮ ਪੂਰਾ ਹੋ ਗਿਆ ਹੈ। ਨਿਵਾਸੀ ਨੂੰ ਸੂਚਿਤ ਕੀਤਾ ਜਾਵੇਗਾ।",
     "markResolved": "ਹੱਲ ਹੋਈ ਵਜੋਂ ਨਿਸ਼ਾਨ ਲਾਓ",
@@ -149,6 +161,8 @@
     "failed": "ਬੇਨਤੀ ਅੱਪਡੇਟ ਨਹੀਂ ਹੋ ਸਕੀ",
     "done": {
       "acknowledge": "ਬੇਨਤੀ ਸਵੀਕਾਰ ਕੀਤੀ ਗਈ",
+      "accept": "ਕੰਮ ਲੈ ਲਿਆ ਗਿਆ",
+      "decline": "ਕੰਮ ਛੱਡ ਦਿੱਤਾ ਗਿਆ",
       "start": "ਕੰਮ ਸ਼ੁਰੂ ਹੋਇਆ",
       "hold": "ਬੇਨਤੀ ਰੋਕੀ ਗਈ",
       "resume": "ਕੰਮ ਮੁੜ ਸ਼ੁਰੂ ਹੋਇਆ",
@@ -187,6 +201,10 @@
     "editProfile": "ਪ੍ਰੋਫਾਈਲ ਸੋਧੋ",
     "language": "ਭਾਸ਼ਾ",
     "changePassword": "ਪਾਸਵਰਡ ਬਦਲੋ",
+    "alerts": "ਕੰਮ ਦੀਆਂ ਸੂਚਨਾਵਾਂ",
+    "alertsOn": "ਚਾਲੂ",
+    "alertsBanner": "ਕੰਮ ਦੀਆਂ ਸੂਚਨਾਵਾਂ ਬੰਦ ਹਨ",
+    "alertsTurnOn": "ਚਾਲੂ ਕਰੋ",
     "devices": "ਸਰਗਰਮ ਡਿਵਾਈਸ",
     "signOut": "ਸਾਈਨ ਆਊਟ",
     "languageTitle": "ਭਾਸ਼ਾ",

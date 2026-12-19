@@ -47,7 +47,7 @@ Status actions update the detail cache with the returned request and invalidate 
 
 ## Push notifications
 
-`services/notifications.ts` lazy-loads `expo-notifications` (unavailable in Expo Go on Android), requests permission, and posts the Expo token to `POST /notifications/subscriptions` with `p256dh_key`/`auth_key` set to `expo`. Taps (including cold start) map `data.url` or `entity_type: Maintenance::Request` + `entity_id` to `/requests/:id` and ack the notification. Sign out deactivates the subscription.
+`services/notifications.ts` lazy-loads `expo-notifications` (unavailable in Expo Go on Android), requests permission, and posts the Expo token to `POST /notifications/subscriptions` with `p256dh_key`/`auth_key` set to `expo`. If permission is denied or the phone cannot be registered, Home and Profile say job alerts are off and offer a way to turn them on. Taps (including cold start) map `data.url` or `entity_type: Maintenance::Request` + `entity_id` to `/requests/:id` and ack the notification. Sign out deactivates the subscription.
 
 ## Sibling apps
 

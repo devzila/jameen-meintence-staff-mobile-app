@@ -161,10 +161,11 @@ export default function RequestDetailScreen() {
       await transition.mutateAsync({ action, params: extra });
       setHoldOpen(false);
       setResolveOpen(false);
+      setDeclineOpen(false);
       setToast({ message: t(`actions.done.${action}`), tone: 'success' });
     } catch (err) {
       const text = toUserMessage(err, t('actions.failed'));
-      if (action === 'hold' || action === 'resolve') setSheetError(text);
+      if (action === 'hold' || action === 'resolve' || action === 'decline') setSheetError(text);
       else setToast({ message: text, tone: 'danger' });
     }
   }

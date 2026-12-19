@@ -82,7 +82,7 @@
     "slaBreached": "SLA ओलांडले",
     "priority": "उच्च प्राधान्य",
     "noPriority": "सध्या कोणतेही तातडीचे किंवा उच्च प्राधान्याचे काम नाही.",
-    "viewAll": "सर्व विनंत्या पहा",
+    "viewAll": "सर्व उच्च प्राधान्य पहा",
     "loadFailed": "कामाचा सारांश लोड होऊ शकला नाही"
   },
   "requests": {
@@ -101,7 +101,8 @@
     "closed": "बंद",
     "draft": "मसुदा",
     "acknowledged": "स्वीकारले",
-    "assigned": "सोपवले",
+    "assigned": "नवे काम",
+    "accepted": "माझ्या यादीत",
     "on_hold": "थांबवलेले"
   },
   "priority": {
@@ -114,6 +115,12 @@
     "awaiting_parts": "सुट्या भागांची प्रतीक्षा",
     "awaiting_resident_response": "रहिवाशाची प्रतीक्षा",
     "awaiting_vendor_visit": "व्हेंडर भेटीची प्रतीक्षा"
+  },
+  "declineReason": {
+    "busy": "सध्या व्यस्त",
+    "not_my_skill": "माझ्या कौशल्याबाहेर",
+    "off_duty": "ड्यूटीवर नाही",
+    "other": "इतर कारण"
   },
   "requestDetail": {
     "title": "विनंती",
@@ -128,6 +135,7 @@
     "responseDue": "प्रतिसादाची मुदत",
     "resolutionDue": "सोडवण्याची मुदत",
     "resolvedAt": "सोडवली",
+    "acceptedAt": "स्वीकारले",
     "actualCost": "प्रत्यक्ष खर्च",
     "attachment": "जोडणी",
     "openAttachment": "जोडणी उघडा",
@@ -135,12 +143,16 @@
   },
   "actions": {
     "acknowledge": "स्वीकारा",
+    "accept": "काम घ्या",
+    "decline": "सोडा",
     "start": "काम सुरू करा",
     "hold": "थांबवा",
     "resume": "काम पुन्हा सुरू करा",
     "resolve": "सोडवले म्हणून नोंदवा",
     "holdTitle": "काम थांबवा",
     "holdSubtitle": "हे काम का थांबले आहे? थांबलेले असताना SLA घड्याळ थांबते.",
+    "declineTitle": "हे काम सोडा",
+    "declineSubtitle": "एक कारण निवडा. काम पुन्हा सोपवण्यासाठी परत जाईल.",
     "resolveTitle": "विनंती सोडवा",
     "resolveSubtitle": "काम पूर्ण झाल्याची खात्री करा. रहिवाशाला कळवले जाईल.",
     "markResolved": "सोडवले म्हणून नोंदवा",
@@ -149,6 +161,8 @@
     "failed": "विनंती अपडेट होऊ शकली नाही",
     "done": {
       "acknowledge": "विनंती स्वीकारली",
+      "accept": "काम घेतले",
+      "decline": "काम सोडले",
       "start": "काम सुरू झाले",
       "hold": "विनंती थांबवली",
       "resume": "काम पुन्हा सुरू झाले",
@@ -187,6 +201,10 @@
     "editProfile": "प्रोफाइल संपादित करा",
     "language": "भाषा",
     "changePassword": "पासवर्ड बदला",
+    "alerts": "कामाच्या सूचना",
+    "alertsOn": "सुरू",
+    "alertsBanner": "कामाच्या सूचना बंद आहेत",
+    "alertsTurnOn": "सुरू करा",
     "devices": "सक्रिय डिव्हाइस",
     "signOut": "साइन आउट",
     "languageTitle": "भाषा",

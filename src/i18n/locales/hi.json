@@ -82,7 +82,7 @@
     "slaBreached": "SLA पार",
     "priority": "उच्च प्राथमिकता",
     "noPriority": "अभी कोई अत्यावश्यक या उच्च प्राथमिकता का काम नहीं है।",
-    "viewAll": "सभी अनुरोध देखें",
+    "viewAll": "सभी उच्च प्राथमिकता देखें",
     "loadFailed": "काम का सारांश लोड नहीं हो सका"
   },
   "requests": {
@@ -101,7 +101,8 @@
     "closed": "बंद",
     "draft": "ड्राफ़्ट",
     "acknowledged": "स्वीकार किया",
-    "assigned": "सौंपा गया",
+    "assigned": "नया काम",
+    "accepted": "मेरी सूची में",
     "on_hold": "रुका हुआ"
   },
   "priority": {
@@ -114,6 +115,12 @@
     "awaiting_parts": "पुर्ज़ों का इंतज़ार",
     "awaiting_resident_response": "निवासी का इंतज़ार",
     "awaiting_vendor_visit": "वेंडर विज़िट का इंतज़ार"
+  },
+  "declineReason": {
+    "busy": "अभी व्यस्त हूँ",
+    "not_my_skill": "मेरे कौशल से बाहर",
+    "off_duty": "ड्यूटी पर नहीं",
+    "other": "अन्य कारण"
   },
   "requestDetail": {
     "title": "अनुरोध",
@@ -128,6 +135,7 @@
     "responseDue": "जवाब की समय-सीमा",
     "resolutionDue": "हल करने की समय-सीमा",
     "resolvedAt": "हल किया गया",
+    "acceptedAt": "स्वीकार किया",
     "actualCost": "वास्तविक लागत",
     "attachment": "अटैचमेंट",
     "openAttachment": "अटैचमेंट खोलें",
@@ -135,12 +143,16 @@
   },
   "actions": {
     "acknowledge": "स्वीकार करें",
+    "accept": "काम लें",
+    "decline": "छोड़ें",
     "start": "काम शुरू करें",
     "hold": "रोकें",
     "resume": "काम फिर शुरू करें",
     "resolve": "हल हुआ चिह्नित करें",
     "holdTitle": "काम रोकें",
     "holdSubtitle": "यह काम क्यों रुका है? रुके रहने तक SLA घड़ी रुकी रहती है।",
+    "declineTitle": "यह काम छोड़ें",
+    "declineSubtitle": "एक कारण चुनें। काम दोबारा सौंपने के लिए वापस भेज दिया जाएगा।",
     "resolveTitle": "अनुरोध हल करें",
     "resolveSubtitle": "पुष्टि करें कि काम पूरा हो गया है। निवासी को सूचना दी जाएगी।",
     "markResolved": "हल हुआ चिह्नित करें",
@@ -149,6 +161,8 @@
     "failed": "अनुरोध अपडेट नहीं हो सका",
     "done": {
       "acknowledge": "अनुरोध स्वीकार किया गया",
+      "accept": "काम ले लिया गया",
+      "decline": "काम छोड़ दिया गया",
       "start": "काम शुरू हुआ",
       "hold": "अनुरोध रोका गया",
       "resume": "काम फिर शुरू हुआ",
@@ -187,6 +201,10 @@
     "editProfile": "प्रोफ़ाइल संपादित करें",
     "language": "भाषा",
     "changePassword": "पासवर्ड बदलें",
+    "alerts": "जॉब अलर्ट",
+    "alertsOn": "चालू",
+    "alertsBanner": "जॉब अलर्ट बंद हैं",
+    "alertsTurnOn": "चालू करें",
     "devices": "सक्रिय डिवाइस",
     "signOut": "साइन आउट",
     "languageTitle": "भाषा",

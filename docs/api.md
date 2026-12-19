@@ -19,7 +19,7 @@ All paths are under `/v1/maintenance_staff` (`PORTAL` in `src/constants/config.t
 | PUT           | `/passwords`                                                        | Change password, `{ profile: { current_password, new_password, confirm_password } }` |
 | GET           | `/maintenance/requests`                                             | Home counts, request list                                                            |
 | GET           | `/maintenance/requests/:id`                                         | Request detail                                                                       |
-| PUT           | `/maintenance/requests/:id/{acknowledge,start,hold,resume,resolve}` | Status actions                                                                       |
+| PUT           | `/maintenance/requests/:id/{acknowledge,accept,decline,start,hold,resume,resolve}` | Status actions                                                            |
 | GET / POST    | `/maintenance/requests/:id/comments`                                | Activity, comments                                                                   |
 | GET / POST    | `/maintenance/requests/:id/updates`                                 | Activity timeline, internal notes                                                    |
 | POST / DELETE | `/notifications/subscriptions`                                      | Expo push registration                                                               |
@@ -34,11 +34,12 @@ The list is Ransack-filtered on integer enum values, because Ransack compares th
 | Filter        | Query                                   |
 | ------------- | --------------------------------------- |
 | Single status | `q[status_eq]=<code>`                   |
-| All open      | `q[status_in][]=0&q[status_in][]=7&…`   |
-| High priority | `q[priority_in][]=2&q[priority_in][]=3` |
-| SLA breached  | `q[sla_breached_eq]=true`               |
+| All open      | open statuses plus resolved (`3`), until the resident confirms |
+| To do         | `q[status_in][]` for new, acknowledged, new job, on my list, and reopened |
+| High priority | open statuses plus `q[priority_in][]=2&q[priority_in][]=3` |
+| SLA breached  | open statuses plus `q[sla_breached_eq]=true` |
 
-Status codes: `requested 0, in_progress 1, cancelled 2, resolved 3, reopen 4, closed 5, draft 6, acknowledged 7, assigned 8, on_hold 9`. Priority codes: `low 0, normal 1, high 2, urgent 3`.
+Status codes: `requested 0, in_progress 1, cancelled 2, resolved 3, reopen 4, closed 5, draft 6, acknowledged 7, assigned 8, on_hold 9, accepted 10`. The request list shows accepted as On my list, after New job. All open includes it, and also keeps resolved requests until the resident confirms. Priority codes: `low 0, normal 1, high 2, urgent 3`.
 
 The server scope already limits rows to the staff member's properties (or all company properties when none are assigned), to requests that are unassigned or assigned to them, and excludes closed and cancelled requests.
 
@@ -46,17 +47,19 @@ Home counts use `limit=1` and read `pagination.total_entries`.
 
 ## Status transitions
 
-`src/lib/requestStatus.ts` mirrors `Maintenance::RequestStateMachine`:
+`src/lib/requestStatus.ts` offers one step at a time. The API state machine still accepts a wider set for older clients.
 
-| Action      | Allowed from                                            | To                                          |
-| ----------- | ------------------------------------------------------- | ------------------------------------------- |
-| acknowledge | requested, reopen                                       | acknowledged                                |
-| start       | assigned, requested, acknowledged, reopen               | in_progress                                 |
-| hold        | assigned, in_progress                                   | on_hold (`hold_reason` required in the app) |
-| resume      | on_hold                                                 | in_progress                                 |
-| resolve     | in_progress, assigned, requested, acknowledged, on_hold | resolved (`actual_cost` optional)           |
+| Action      | Shown from            | To                                          |
+| ----------- | --------------------- | ------------------------------------------- |
+| acknowledge | requested, reopen     | acknowledged                                |
+| accept      | assigned              | accepted                                    |
+| decline     | assigned              | requested (`decline_reason` required)       |
+| start       | accepted              | in_progress                                 |
+| hold        | in_progress           | on_hold (`hold_reason` required)            |
+| resume      | on_hold               | in_progress                                 |
+| resolve     | in_progress           | resolved (`actual_cost` optional)           |
 
-Success returns `200 { message, data: request }`; an invalid transition returns `422 { message: "Cannot <event> from <status>" }`, shown as a toast. Every transition creates a `status_change` ticket update, which appears in the activity timeline.
+Success returns `200 { message, data: request }`; an invalid transition returns `422 { message: "Cannot <event> from <status>" }`. Hold, Pass, and Resolve show that message in the sheet. Other failures show a toast. Every transition creates a `status_change` ticket update, which appears in the activity timeline.
 
 ## Activity
 

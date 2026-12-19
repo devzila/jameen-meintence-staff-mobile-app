@@ -1,4 +1,5 @@
 import {
+  STATUS_FILTERS,
   availableActions,
   canPerform,
   isSlaBreached,
@@ -13,11 +14,33 @@ function request(overrides: Partial<MaintenanceRequest> = {}): MaintenanceReques
   return { id: 1, title: 'Leaking tap', status: 'requested', ...overrides };
 }
 
-describe('request transitions mirror the API state machine', () => {
-  it('offers acknowledge, start, and resolve on a new request', () => {
-    expect(availableActions('requested')).toEqual(['acknowledge', 'start', 'resolve']);
-    expect(primaryAction('requested')).toBe('start');
-    expect(secondaryActions('requested')).toEqual(['acknowledge', 'resolve']);
+describe('request actions follow the current step', () => {
+  it('offers only acknowledge on a new or reopened request', () => {
+    expect(availableActions('requested')).toEqual(['acknowledge']);
+    expect(primaryAction('requested')).toBe('acknowledge');
+    expect(secondaryActions('requested')).toEqual([]);
+    expect(availableActions('reopen')).toEqual(['acknowledge']);
+    expect(primaryAction('reopen')).toBe('acknowledge');
+  });
+
+  it('offers take and pass on a new job', () => {
+    expect(availableActions('assigned')).toEqual(['accept', 'decline']);
+    expect(primaryAction('assigned')).toBe('accept');
+    expect(secondaryActions('assigned')).toEqual(['decline']);
+    expect(canPerform('start', 'assigned')).toBe(false);
+    expect(canPerform('hold', 'assigned')).toBe(false);
+    expect(canPerform('resolve', 'assigned')).toBe(false);
+  });
+
+  it('offers only start once the job is on the technician list', () => {
+    expect(availableActions('accepted')).toEqual(['start']);
+    expect(primaryAction('accepted')).toBe('start');
+    expect(secondaryActions('accepted')).toEqual([]);
+  });
+
+  it('waits for assignment after acknowledge', () => {
+    expect(availableActions('acknowledged')).toEqual([]);
+    expect(primaryAction('acknowledged')).toBeNull();
   });
 
   it('only allows hold and resolve while work is in progress', () => {
@@ -26,14 +49,11 @@ describe('request transitions mirror the API state machine', () => {
     expect(secondaryActions('in_progress')).toEqual(['hold']);
   });
 
-  it('resumes or resolves a request on hold', () => {
-    expect(availableActions('on_hold')).toEqual(['resume', 'resolve']);
+  it('only resumes a request on hold', () => {
+    expect(availableActions('on_hold')).toEqual(['resume']);
     expect(primaryAction('on_hold')).toBe('resume');
-  });
-
-  it('allows hold from assigned but not acknowledge', () => {
-    expect(canPerform('hold', 'assigned')).toBe(true);
-    expect(canPerform('acknowledge', 'assigned')).toBe(false);
+    expect(secondaryActions('on_hold')).toEqual([]);
+    expect(canPerform('resolve', 'on_hold')).toBe(false);
   });
 
   it('has no actions on terminal statuses', () => {
@@ -47,10 +67,45 @@ describe('request transitions mirror the API state machine', () => {
 describe('statusQuery', () => {
   it('sends the integer enum value for a single status', () => {
     expect(statusQuery('on_hold')).toEqual({ 'q[status_eq]': 9 });
+    expect(statusQuery('accepted')).toEqual({ 'q[status_eq]': 10 });
   });
 
-  it('sends every open status for the open filter', () => {
-    expect(statusQuery('open')).toEqual({ 'q[status_in][]': [0, 7, 8, 10, 4, 1, 9] });
+  it('lists On my list after New job and keeps it inside All open', () => {
+    expect(STATUS_FILTERS.indexOf('accepted')).toBe(STATUS_FILTERS.indexOf('assigned') + 1);
+    expect(statusQuery('open')['q[status_in][]']).toContain(10);
+  });
+
+  it('keeps resolved requests on All open until the resident confirms', () => {
+    expect(statusQuery('open')).toEqual({ 'q[status_in][]': [0, 7, 8, 10, 4, 1, 9, 3] });
+    expect(statusQuery('todo')['q[status_in][]']).not.toContain(3);
+    expect(statusQuery('breached')['q[status_in][]']).not.toContain(3);
+    expect(statusQuery('priority')['q[status_in][]']).not.toContain(3);
+  });
+
+  it('matches the home counts for to do, breached, and high priority', () => {
+    expect(statusQuery('todo')).toEqual({ 'q[status_in][]': [0, 7, 8, 10, 4] });
+    expect(statusQuery('breached')).toEqual({
+      'q[status_in][]': [0, 7, 8, 10, 4, 1, 9],
+      'q[sla_breached_eq]': true,
+    });
+    expect(statusQuery('priority')).toEqual({
+      'q[status_in][]': [0, 7, 8, 10, 4, 1, 9],
+      'q[priority_in][]': [2, 3],
+    });
+    expect(STATUS_FILTERS).toEqual([
+      'open',
+      'todo',
+      'priority',
+      'breached',
+      'requested',
+      'acknowledged',
+      'assigned',
+      'accepted',
+      'in_progress',
+      'on_hold',
+      'reopen',
+      'resolved',
+    ]);
   });
 });
 

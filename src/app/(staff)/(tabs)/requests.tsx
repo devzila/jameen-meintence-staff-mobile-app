@@ -25,6 +25,14 @@ function isStatusFilter(value: unknown): value is StatusFilter {
   return typeof value === 'string' && (STATUS_FILTERS as string[]).includes(value);
 }
 
+function filterLabel(item: StatusFilter, t: (key: string) => string) {
+  if (item === 'open') return t('requests.filterOpen');
+  if (item === 'todo') return t('home.todo');
+  if (item === 'breached') return t('requests.slaBreached');
+  if (item === 'priority') return t('home.priority');
+  return t(`requestStatus.${item}`);
+}
+
 export default function RequestsScreen() {
   const { t } = useTranslation();
   const params = useLocalSearchParams<{ status?: string }>();
@@ -64,7 +72,7 @@ export default function RequestsScreen() {
           {STATUS_FILTERS.map((item) => (
             <FilterChip
               key={item}
-              label={item === 'open' ? t('requests.filterOpen') : t(`requestStatus.${item}`)}
+              label={filterLabel(item, t)}
               selected={filter === item}
               onPress={() => router.setParams({ status: item })}
             />

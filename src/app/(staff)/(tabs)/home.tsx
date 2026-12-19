@@ -10,6 +10,7 @@ import { ErrorState } from '@/components/ui/ErrorState';
 import { Button } from '@/components/ui/Button';
 import { RequestCard } from '@/components/RequestCard';
 import { Icon, type IconName } from '@/components/Icon';
+import { JobAlertsNotice } from '@/components/JobAlertsNotice';
 import { colors, press, radii, shadows } from '@/constants/theme';
 import { useAppFonts } from '@/lib/fonts';
 import type { StatusFilter } from '@/lib/requestStatus';
@@ -60,7 +61,7 @@ export default function HomeScreen() {
       icon: 'clipboard',
       tint: colors.brand600,
       bg: colors.brand50,
-      filter: 'open',
+      filter: 'todo',
     },
     {
       key: 'inProgress',
@@ -87,7 +88,7 @@ export default function HomeScreen() {
       icon: 'alert-triangle',
       tint: colors.danger,
       bg: colors.dangerBg,
-      filter: 'open',
+      filter: 'breached',
     },
   ];
 
@@ -111,6 +112,8 @@ export default function HomeScreen() {
           </Text>
           <Text style={[styles.lead, { fontFamily: fonts.sans }]}>{t('home.lead')}</Text>
         </View>
+
+        <JobAlertsNotice />
 
         {summary.error ? (
           <ErrorState
@@ -167,7 +170,7 @@ export default function HomeScreen() {
           variant="secondary"
           icon="tool"
           style={styles.viewAll}
-          onPress={() => router.navigate({ pathname: '/requests', params: { status: 'open' } })}
+          onPress={() => router.navigate({ pathname: '/requests', params: { status: 'priority' } })}
         />
       </Screen>
     </View>

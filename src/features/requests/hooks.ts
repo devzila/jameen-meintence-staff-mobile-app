@@ -16,14 +16,7 @@ import {
   transitionRequest,
   type TransitionParams,
 } from '@/services/api/requests';
-import {
-  OPEN_STATUSES,
-  PRIORITY_CODES,
-  STATUS_CODES,
-  TODO_STATUSES,
-  statusQuery,
-  type StatusFilter,
-} from '@/lib/requestStatus';
+import { statusQuery, type StatusFilter } from '@/lib/requestStatus';
 import { buildActivity } from '@/features/requests/activity';
 import { useAuth } from '@/store/auth';
 import type { MaintenanceRequest, RequestAction } from '@/types/maintenance';
@@ -49,33 +42,28 @@ export function useRequestList(filter: StatusFilter) {
   });
 }
 
-const codes = (statuses: typeof OPEN_STATUSES) => statuses.map((s) => STATUS_CODES[s]);
-
 export function useHomeSummary() {
   const results = useQueries({
     queries: [
       {
         queryKey: [...requestKeys.summary(), 'todo'],
         queryFn: ({ signal }: { signal: AbortSignal }) =>
-          countRequests({ 'q[status_in][]': codes(TODO_STATUSES) }, signal),
+          countRequests(statusQuery('todo'), signal),
       },
       {
         queryKey: [...requestKeys.summary(), 'in_progress'],
         queryFn: ({ signal }: { signal: AbortSignal }) =>
-          countRequests({ 'q[status_eq]': STATUS_CODES.in_progress }, signal),
+          countRequests(statusQuery('in_progress'), signal),
       },
       {
         queryKey: [...requestKeys.summary(), 'on_hold'],
         queryFn: ({ signal }: { signal: AbortSignal }) =>
-          countRequests({ 'q[status_eq]': STATUS_CODES.on_hold }, signal),
+          countRequests(statusQuery('on_hold'), signal),
       },
       {
         queryKey: [...requestKeys.summary(), 'breached'],
         queryFn: ({ signal }: { signal: AbortSignal }) =>
-          countRequests(
-            { 'q[status_in][]': codes(OPEN_STATUSES), 'q[sla_breached_eq]': true },
-            signal,
-          ),
+          countRequests(statusQuery('breached'), signal),
       },
     ],
   });
@@ -101,10 +89,7 @@ export function usePriorityRequests() {
         page: 1,
         limit: 5,
         signal,
-        query: {
-          'q[status_in][]': codes(OPEN_STATUSES),
-          'q[priority_in][]': [PRIORITY_CODES.high, PRIORITY_CODES.urgent],
-        },
+        query: statusQuery('priority'),
       });
       return res.data ?? [];
     },
