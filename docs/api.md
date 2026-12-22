@@ -41,7 +41,7 @@ The list is Ransack-filtered on integer enum values, because Ransack compares th
 
 Status codes: `requested 0, in_progress 1, cancelled 2, resolved 3, reopen 4, closed 5, draft 6, acknowledged 7, assigned 8, on_hold 9, accepted 10`. The request list shows accepted as On my list, after New job. All open includes it, and also keeps resolved requests until the resident confirms. Priority codes: `low 0, normal 1, high 2, urgent 3`.
 
-The server scope already limits rows to the staff member's properties (or all company properties when none are assigned), to requests that are unassigned or assigned to them, and excludes closed and cancelled requests.
+The server scope already limits rows to the staff member's properties (or all company properties when none are assigned), to requests assigned to them or still waiting for a first assignment, and excludes closed and cancelled requests. After a technician passes a job, or an offer times out, the job stays unassigned with the office and leaves every staff list until it is assigned again.
 
 Home counts use `limit=1` and read `pagination.total_entries`.
 

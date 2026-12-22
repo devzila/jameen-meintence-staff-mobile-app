@@ -9,7 +9,7 @@ import {
   Text,
   View,
 } from 'react-native';
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { Image } from 'expo-image';
 import { useTranslation } from 'react-i18next';
 import { TopBar } from '@/components/TopBar';
@@ -162,6 +162,11 @@ export default function RequestDetailScreen() {
       setHoldOpen(false);
       setResolveOpen(false);
       setDeclineOpen(false);
+      if (action === 'decline') {
+        if (router.canGoBack()) router.back();
+        else router.replace('/requests');
+        return;
+      }
       setToast({ message: t(`actions.done.${action}`), tone: 'success' });
     } catch (err) {
       const text = toUserMessage(err, t('actions.failed'));
