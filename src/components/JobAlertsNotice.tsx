@@ -4,21 +4,32 @@ import { useTranslation } from 'react-i18next';
 import { Icon } from '@/components/Icon';
 import { colors, press, radii } from '@/constants/theme';
 import { useAppFonts } from '@/lib/fonts';
-import { turnOnJobAlerts } from '@/services/notifications';
+import { turnOnJobAlerts, type JobAlertTurnOnResult } from '@/services/notifications';
 import { usePushAlerts } from '@/store/pushAlerts';
+
+function hintKey(result: JobAlertTurnOnResult): string | null {
+  if (result === 'needs-settings') return 'profile.alertsTurnOnSettings';
+  if (result === 'unavailable') return 'profile.alertsUnavailable';
+  if (result === 'failed') return 'profile.alertsTurnOnFailed';
+  return null;
+}
 
 export function JobAlertsNotice() {
   const { t } = useTranslation();
   const fonts = useAppFonts();
   const status = usePushAlerts((s) => s.status);
   const [busy, setBusy] = useState(false);
+  const [hint, setHint] = useState<string | null>(null);
 
   if (status !== 'off') return null;
 
   async function onTurnOn() {
     setBusy(true);
     try {
-      await turnOnJobAlerts();
+      const result = await turnOnJobAlerts();
+      setHint(hintKey(result));
+    } catch {
+      setHint('profile.alertsTurnOnFailed');
     } finally {
       setBusy(false);
     }
@@ -27,11 +38,14 @@ export function JobAlertsNotice() {
   return (
     <View style={styles.banner}>
       <Icon name="bell" size={18} color={colors.warning} />
-      <Text style={[styles.message, { fontFamily: fonts.sansMedium }]}>{t('profile.alertsBanner')}</Text>
+      <Text style={[styles.message, { fontFamily: fonts.sansMedium }]}>
+        {t(hint ?? 'profile.alertsBanner')}
+      </Text>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={t('profile.alertsTurnOn')}
         disabled={busy}
+        hitSlop={8}
         onPress={() => void onTurnOn()}
         style={({ pressed }) => [styles.action, pressed && { opacity: press.opacity }]}
       >
