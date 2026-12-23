@@ -77,7 +77,10 @@ export async function syncDevicePushSubscription(requestPermission = false): Pro
   if (permission.status !== 'granted') return markPushAlerts('off');
 
   try {
-    const projectId = Constants.expoConfig?.extra?.eas?.projectId as string | undefined;
+    const projectId =
+      (Constants.expoConfig?.extra?.eas?.projectId as string | undefined) ??
+      Constants.easConfig?.projectId ??
+      undefined;
     const token = await Notifications.getExpoPushTokenAsync(projectId ? { projectId } : undefined);
     if (!token?.data) return markPushAlerts('off');
     await savePushToken(token.data);
@@ -88,21 +91,31 @@ export async function syncDevicePushSubscription(requestPermission = false): Pro
   }
 }
 
+export type JobAlertTurnOnResult = 'on' | 'needs-settings' | 'unavailable' | 'failed';
+
 /** Asks for permission, or opens system settings when the phone will not ask again. */
-export async function turnOnJobAlerts(): Promise<void> {
-  if (!Notifications) {
-    await openSystemSettings();
-    return;
+export async function turnOnJobAlerts(): Promise<JobAlertTurnOnResult> {
+  if (!Notifications) return 'unavailable';
+  try {
+    const current = await Notifications.getPermissionsAsync();
+    if (current.status !== 'granted' && current.canAskAgain === false) {
+      await openSystemSettings();
+      return 'needs-settings';
+    }
+    const result = await syncDevicePushSubscription(true);
+    if (result === 'on') return 'on';
+    const after = await Notifications.getPermissionsAsync();
+    if (after.status !== 'granted') {
+      if (after.canAskAgain === false) {
+        await openSystemSettings();
+        return 'needs-settings';
+      }
+      return 'failed';
+    }
+    return 'failed';
+  } catch {
+    return 'failed';
   }
-  const current = await Notifications.getPermissionsAsync();
-  if (current.status !== 'granted' && current.canAskAgain === false) {
-    await openSystemSettings();
-    return;
-  }
-  const result = await syncDevicePushSubscription(true);
-  if (result === 'on') return;
-  const after = await Notifications.getPermissionsAsync();
-  if (after.status !== 'granted') await openSystemSettings();
 }
 
 /** Best effort: deactivate this device's subscription before the session is cleared. */
