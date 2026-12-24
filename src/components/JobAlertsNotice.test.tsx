@@ -41,7 +41,7 @@ describe('JobAlertsNotice', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Turn on' }));
 
     await waitFor(() => {
-      expect(screen.queryByText('Job alerts are off')).toBeNull();
+      expect(screen.queryByText('Phone alerts are off. Job notifications still show in the app.')).toBeNull();
     });
   });
 });

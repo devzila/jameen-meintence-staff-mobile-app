@@ -15,6 +15,7 @@ import { colors, press, radii, shadows } from '@/constants/theme';
 import { useAppFonts } from '@/lib/fonts';
 import type { StatusFilter } from '@/lib/requestStatus';
 import { useHomeSummary, usePriorityRequests } from '@/features/requests/hooks';
+import { useUnreadNotificationCount } from '@/features/notifications/hooks';
 import { useAuth } from '@/store/auth';
 import { useOrg } from '@/store/org';
 import { toUserMessage } from '@/utils/errors';
@@ -37,16 +38,17 @@ export default function HomeScreen() {
   const company = useOrg((s) => s.company);
   const summary = useHomeSummary();
   const priority = usePriorityRequests();
+  const unread = useUnreadNotificationCount();
   const [refreshing, setRefreshing] = useState(false);
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
     try {
-      await Promise.all([summary.refetch(), priority.refetch()]);
+      await Promise.all([summary.refetch(), priority.refetch(), unread.refetch()]);
     } finally {
       setRefreshing(false);
     }
-  }, [summary, priority]);
+  }, [summary, priority, unread]);
 
   const openRequest = useCallback((request: MaintenanceRequest) => {
     router.push({ pathname: '/requests/[id]', params: { id: String(request.id) } });
@@ -94,7 +96,7 @@ export default function HomeScreen() {
 
   return (
     <View style={styles.root}>
-      <TopBar title={company?.name || t('home.title')} showAccount />
+      <TopBar title={company?.name || t('home.title')} showNotices showAccount />
       <Screen
         edges={[]}
         tabBarInset

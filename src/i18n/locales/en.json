@@ -189,6 +189,16 @@
     "loadFailed": "Could not load activity",
     "empty": "No activity yet"
   },
+  "inbox": {
+    "title": "Notifications",
+    "open": "Notifications",
+    "openUnread": "{{count}} unread notifications",
+    "empty": "No notifications yet",
+    "loadFailed": "Could not load notifications",
+    "markAllRead": "Mark all read",
+    "markFailed": "Could not update notifications",
+    "unread": "Unread"
+  },
   "profile": {
     "title": "Profile",
     "staffFallback": "Maintenance staff",
@@ -203,7 +213,7 @@
     "changePassword": "Change password",
     "alerts": "Job alerts",
     "alertsOn": "On",
-    "alertsBanner": "Job alerts are off",
+    "alertsBanner": "Phone alerts are off. Job notifications still show in the app.",
     "alertsTurnOn": "Turn on",
     "alertsTurnOnFailed": "Could not turn on job alerts on this phone.",
     "alertsTurnOnSettings": "Allow notifications in phone settings, then come back.",

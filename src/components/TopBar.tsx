@@ -6,6 +6,7 @@ import { colors, press } from '@/constants/theme';
 import { useAppFonts } from '@/lib/fonts';
 import { Icon, type IconName } from '@/components/Icon';
 import { Avatar } from '@/components/ui/Avatar';
+import { NotificationBell } from '@/components/NotificationBell';
 import { useUi } from '@/store/ui';
 import { useAuth } from '@/store/auth';
 import { getInitials } from '@/utils/initials';
@@ -15,6 +16,8 @@ type TopBarProps = {
   back?: boolean;
   icon?: IconName;
   right?: React.ReactNode;
+  /** Bell on root screens. */
+  showNotices?: boolean;
   /** Profile avatar on root screens. */
   showAccount?: boolean;
 };
@@ -38,7 +41,14 @@ function ProfileButton() {
   );
 }
 
-export function TopBar({ title, back = false, icon, right, showAccount = false }: TopBarProps) {
+export function TopBar({
+  title,
+  back = false,
+  icon,
+  right,
+  showNotices = false,
+  showAccount = false,
+}: TopBarProps) {
   const router = useRouter();
   const online = useUi((s) => s.online);
   const { t } = useTranslation();
@@ -77,6 +87,7 @@ export function TopBar({ title, back = false, icon, right, showAccount = false }
           </View>
         ) : null}
         {right}
+        {showNotices ? <NotificationBell /> : null}
         {showAccount ? <ProfileButton /> : null}
       </View>
     </SafeAreaView>

@@ -18,6 +18,7 @@ import { useTabBarContentInset } from '@/components/FloatingTabBar';
 import { colors, spacing } from '@/constants/theme';
 import { STATUS_FILTERS, type StatusFilter } from '@/lib/requestStatus';
 import { useRequestList } from '@/features/requests/hooks';
+import { useUnreadNotificationCount } from '@/features/notifications/hooks';
 import { toUserMessage } from '@/utils/errors';
 import type { MaintenanceRequest } from '@/types/maintenance';
 
@@ -40,15 +41,16 @@ export default function RequestsScreen() {
   const filter: StatusFilter = isStatusFilter(params.status) ? params.status : 'open';
   const [refreshing, setRefreshing] = useState(false);
   const list = useRequestList(filter);
+  const unread = useUnreadNotificationCount();
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
     try {
-      await list.refetch();
+      await Promise.all([list.refetch(), unread.refetch()]);
     } finally {
       setRefreshing(false);
     }
-  }, [list]);
+  }, [list, unread]);
 
   const openRequest = useCallback((request: MaintenanceRequest) => {
     router.push({ pathname: '/requests/[id]', params: { id: String(request.id) } });
@@ -62,7 +64,7 @@ export default function RequestsScreen() {
 
   return (
     <View style={styles.root}>
-      <TopBar title={t('requests.title')} icon="tool" showAccount />
+      <TopBar title={t('requests.title')} icon="tool" showNotices showAccount />
       <View>
         <ScrollView
           horizontal
