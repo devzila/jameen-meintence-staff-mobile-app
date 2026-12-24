@@ -34,7 +34,7 @@ Sessions use access + refresh tokens. The client refreshes shortly before the ac
 
 Bottom navigation: **Home · Requests · Profile**
 
-Push notifications register an Expo push token with `POST /notifications/subscriptions`. Tapping a notification opens the request it refers to.
+The Home and Requests bell opens the technician inbox from `GET /notifications`. That list works even when phone alerts are off. Push notifications still register an Expo push token with `POST /notifications/subscriptions`. Tapping a notification opens the request it refers to.
 
 ## Architecture
 
@@ -132,7 +132,6 @@ Set API URLs and the Sentry DSN as EAS environment variables, not in git.
 
 ## Known backend gaps (do not invent)
 
-- **Notification inbox**: maintenance staff have no `GET /notifications` route, only subscribe, unsubscribe, and ack. The app has no inbox screen; notification taps open the request directly.
 - **Photo / file uploads from staff**: `Maintenance::TicketUpdate` supports attachments, but the staff `updates` endpoint only permits `body`, `update_type`, and `is_internal`. The app shows the request's existing attachment only.
 - **Ticket update authors**: updates expose `author_type`/`author_id` but no name, so the timeline labels them "You", "Team", or "Resident".
 - **Profile update permits `email` and `active`**: the app only sends name, mobile number, and avatar.

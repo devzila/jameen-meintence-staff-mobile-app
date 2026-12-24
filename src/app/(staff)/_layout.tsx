@@ -30,9 +30,13 @@ export default function StaffLayout() {
     }
     void hydrateSessionProfile();
     void syncDevicePushSubscription(true);
+    void queryClient.invalidateQueries({ queryKey: ['notifications'] });
     const stopNavigation = registerNotificationNavigation();
     const appState = AppState.addEventListener('change', (next) => {
-      if (next === 'active') void syncDevicePushSubscription(false);
+      if (next === 'active') {
+        void syncDevicePushSubscription(false);
+        void queryClient.invalidateQueries({ queryKey: ['notifications'] });
+      }
     });
     return () => {
       stopNavigation();

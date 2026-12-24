@@ -22,8 +22,12 @@ All paths are under `/v1/maintenance_staff` (`PORTAL` in `src/constants/config.t
 | PUT           | `/maintenance/requests/:id/{acknowledge,accept,decline,start,hold,resume,resolve}` | Status actions                                                            |
 | GET / POST    | `/maintenance/requests/:id/comments`                                | Activity, comments                                                                   |
 | GET / POST    | `/maintenance/requests/:id/updates`                                 | Activity timeline, internal notes                                                    |
+| GET           | `/notifications`                                                    | In-app inbox for the signed-in technician                                            |
+| GET           | `/notifications?unread=1&limit=1`                                   | Unread badge count                                                                   |
+| GET           | `/notifications/:id`                                                | One inbox notification                                                               |
+| POST          | `/notifications/read_all`                                           | Mark the technician's inbox read                                                     |
 | POST / DELETE | `/notifications/subscriptions`                                      | Expo push registration                                                               |
-| POST          | `/notifications/:id/ack`                                            | Notification tap                                                                     |
+| POST          | `/notifications/:id/ack`                                            | Mark one notification read, including after a tap                                    |
 
 `/maintenance/requests/:id/inprogress` and `/completed` are the PWA's legacy actions; the app uses the newer transition endpoints.
 

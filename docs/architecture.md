@@ -24,6 +24,7 @@ src/app/
   (auth)/            company, login, forgot-password, reset-password
   (staff)/_layout    auth gate, profile hydrate, push registration, notification taps
     (tabs)/          home, requests, profile  (FloatingTabBar)
+    notifications    in-app job notification inbox
     requests/[id]    request detail
     profile/         edit, change-password, language, sessions
 ```
@@ -47,7 +48,7 @@ Status actions update the detail cache with the returned request and invalidate 
 
 ## Push notifications
 
-`services/notifications.ts` lazy-loads `expo-notifications` (unavailable in Expo Go on Android), requests permission, and posts the Expo token to `POST /notifications/subscriptions` with `p256dh_key`/`auth_key` set to `expo`. If permission is denied or the phone cannot be registered, Home and Profile say job alerts are off and offer a way to turn them on. Taps (including cold start) map `data.url` or `entity_type: Maintenance::Request` + `entity_id` to `/requests/:id` and ack the notification. Sign out deactivates the subscription.
+`services/notifications.ts` lazy-loads `expo-notifications` (unavailable in Expo Go on Android), requests permission, and posts the Expo token to `POST /notifications/subscriptions` with `p256dh_key`/`auth_key` set to `expo`. If permission is denied or the phone cannot be registered, Home and Profile say phone alerts are off and offer a way to turn them on. The in-app inbox does not depend on that registration: Home and Requests open `/notifications`, which loads `GET /notifications` for the signed-in technician and refreshes on open, foreground, reconnect, pull to refresh, and about every 60 seconds while signed in. Taps (including cold start) map `data.url` or `entity_type: Maintenance::Request` + `entity_id` to `/requests/:id` and ack the notification. Sign out deactivates the subscription.
 
 ## Sibling apps
 
