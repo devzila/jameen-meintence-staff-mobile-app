@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   Linking,
@@ -39,7 +39,9 @@ import {
   useRequestDetail,
   useRequestTransition,
 } from '@/features/requests/hooks';
-import { toUserMessage } from '@/utils/errors';
+import { ApiError, toUserMessage } from '@/utils/errors';
+import { consumePendingTaskLink, loadPendingTaskLink } from '@/store/pendingTaskLink';
+import { trackTaskViewLinkOpened } from '@/lib/taskLinkAnalytics';
 import { formatAvailability, formatDateTime } from '@/utils/format';
 import type { DeclineReason, HoldReason, MaintenanceRequest, RequestAction } from '@/types/maintenance';
 
@@ -145,6 +147,33 @@ export default function RequestDetailScreen() {
 
   const request = detail.data;
 
+  useEffect(() => {
+    if (!id) return;
+    void loadPendingTaskLink().then((pending) => {
+      if (!pending || pending.requestId !== id) return;
+      if (detail.data) {
+        void consumePendingTaskLink();
+        trackTaskViewLinkOpened({
+          taskId: id,
+          source: pending.source,
+          appState: 'open',
+          result: 'success',
+        });
+        return;
+      }
+      if (detail.error) {
+        const status = detail.error instanceof ApiError ? detail.error.status : undefined;
+        trackTaskViewLinkOpened({
+          taskId: id,
+          source: pending.source,
+          appState: 'open',
+          result: 'failure',
+          reason: status === 422 || status === 404 ? 'unavailable' : 'load_failed',
+        });
+      }
+    });
+  }, [id, detail.data, detail.error]);
+
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
     try {
@@ -217,7 +246,12 @@ export default function RequestDetailScreen() {
           {detail.error ? (
             <View style={styles.pad}>
               <ErrorState
-                message={toUserMessage(detail.error, t('requestDetail.loadFailed'))}
+                message={
+                  detail.error instanceof ApiError &&
+                  (detail.error.status === 422 || detail.error.status === 404)
+                    ? t('requestDetail.unavailable')
+                    : toUserMessage(detail.error, t('requestDetail.loadFailed'))
+                }
                 onRetry={() => void detail.refetch()}
               />
             </View>

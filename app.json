@@ -10,6 +10,10 @@
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "app.jameen.maintenance",
+      "associatedDomains": [
+        "applinks:maintenance.jameen.com",
+        "applinks:maintenance-staging.jameen.com"
+      ],
       "infoPlist": {
         "NSCameraUsageDescription": "Jameen Maintenance uses the camera to take your profile photo.",
         "NSPhotoLibraryUsageDescription": "Jameen Maintenance uses your photo library to set your profile photo.",
@@ -32,9 +36,44 @@
               "pathPrefix": "/reset-password"
             },
             {
+              "scheme": "https",
+              "host": "maintenance-staging.jameen.com",
+              "pathPrefix": "/reset-password"
+            },
+            {
+              "scheme": "https",
+              "host": "maintenance.jameen.com",
+              "pathPrefix": "/task"
+            },
+            {
+              "scheme": "https",
+              "host": "maintenance-staging.jameen.com",
+              "pathPrefix": "/task"
+            },
+            {
+              "scheme": "https",
+              "host": "maintenance.jameen.com",
+              "pathPrefix": "/requests"
+            },
+            {
+              "scheme": "https",
+              "host": "maintenance-staging.jameen.com",
+              "pathPrefix": "/requests"
+            },
+            {
               "scheme": "jameen-maintenance",
               "host": "*",
               "pathPrefix": "/reset-password"
+            },
+            {
+              "scheme": "jameen-maintenance",
+              "host": "*",
+              "pathPrefix": "/task"
+            },
+            {
+              "scheme": "jameen-maintenance",
+              "host": "*",
+              "pathPrefix": "/requests"
             }
           ],
           "category": ["BROWSABLE", "DEFAULT"]

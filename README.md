@@ -18,6 +18,7 @@ Same model as the PWA and `jameen-api/docs/frontend_auth_integration.md`:
 2. **Login**: email + password (`POST /v1/maintenance_staff/auth/session`)
 3. **Forgot password**: request a reset email (`POST /v1/maintenance_staff/auth/passwords`)
 4. **Reset password**: `jameen-maintenance://reset-password?token=…&company-slug=…` or `https://maintenance.jameen.com/reset-password?...` (`PUT /v1/maintenance_staff/auth/passwords/:token`)
+5. **Assigned job View link**: `https://maintenance.jameen.com/task/:id?company-slug=…` or `jameen-maintenance://task/:id`. Staging uses `https://maintenance-staging.jameen.com/task/:id`. The app opens the existing request detail. A signed-out technician signs in first, then lands on the same job.
 
 Sessions use access + refresh tokens. The client refreshes shortly before the access token expires and once more on a `401`.
 

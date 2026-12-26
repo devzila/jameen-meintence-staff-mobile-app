@@ -25,6 +25,15 @@ describe('requestRouteFromNotification', () => {
     ).toBe('/requests/11');
   });
 
+  it('opens the same request from a View https link', () => {
+    expect(
+      requestRouteFromNotification({
+        url: '/maintenance/requests/42',
+        view_url: 'https://maintenance.jameen.com/task/42?source=push',
+      }),
+    ).toBe('/requests/42');
+  });
+
   it('returns null for unrelated payloads', () => {
     expect(requestRouteFromNotification({ entity_type: 'Post', entity_id: 3 })).toBeNull();
     expect(requestRouteFromNotification(undefined)).toBeNull();

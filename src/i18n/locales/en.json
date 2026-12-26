@@ -139,7 +139,9 @@
     "actualCost": "Actual cost",
     "attachment": "Attachment",
     "openAttachment": "Open attachment",
-    "loadFailed": "Could not load this request"
+    "loadFailed": "Could not load this request",
+    "unavailable": "This job is not available. It may have been closed, or it is not assigned to you.",
+    "invalidLink": "This job link is not valid."
   },
   "actions": {
     "acknowledge": "Acknowledge",
