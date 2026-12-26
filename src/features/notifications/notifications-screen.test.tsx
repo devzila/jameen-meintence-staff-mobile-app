@@ -1,6 +1,6 @@
 import React from 'react';
 import { fireEvent, render, waitFor } from '@testing-library/react-native';
-import NotificationsScreen from './notifications';
+import NotificationsScreen from '@/app/(staff)/notifications';
 import {
   useInboxNotifications,
   useMarkAllNotificationsRead,
