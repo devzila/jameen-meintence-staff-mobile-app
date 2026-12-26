@@ -18,7 +18,7 @@ All paths are under `/v1/maintenance_staff` (`PORTAL` in `src/constants/config.t
 | PUT           | `/profile`                                                          | Edit profile, multipart `member[name                                                 | mobile_number | avatar]` |
 | PUT           | `/passwords`                                                        | Change password, `{ profile: { current_password, new_password, confirm_password } }` |
 | GET           | `/maintenance/requests`                                             | Home counts, request list                                                            |
-| GET           | `/maintenance/requests/:id`                                         | Request detail                                                                       |
+| GET           | `/maintenance/requests/:id`                                         | Request detail. The API returns the job only when it is visible to the signed-in technician in that company. |
 | PUT           | `/maintenance/requests/:id/{acknowledge,accept,decline,start,hold,resume,resolve}` | Status actions                                                            |
 | GET / POST    | `/maintenance/requests/:id/comments`                                | Activity, comments                                                                   |
 | GET / POST    | `/maintenance/requests/:id/updates`                                 | Activity timeline, internal notes                                                    |

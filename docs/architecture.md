@@ -26,6 +26,7 @@ src/app/
     (tabs)/          home, requests, profile  (FloatingTabBar)
     notifications    in-app job notification inbox
     requests/[id]    request detail
+    task/[id]        View-link entry that opens the same request detail
     profile/         edit, change-password, language, sessions
 ```
 

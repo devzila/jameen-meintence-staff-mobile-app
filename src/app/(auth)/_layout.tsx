@@ -1,9 +1,29 @@
+import { useEffect, useState } from 'react';
 import { Stack } from 'expo-router';
 import { useAuth } from '@/store/auth';
 import { useStoresHydrated } from '@/store/hydration';
 import { SafeRedirect } from '@/components/SafeRedirect';
+import { taskRoute } from '@/lib/taskLink';
+import { loadPendingTaskLink } from '@/store/pendingTaskLink';
 
 const AUTH_STACK_OPTIONS = { headerShown: false } as const;
+
+function SignedInRedirect() {
+  const [href, setHref] = useState<'/home' | `/requests/${string}` | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    void loadPendingTaskLink().then((pending) => {
+      if (!cancelled) setHref(pending ? taskRoute(pending.requestId) : '/home');
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  if (!href) return null;
+  return <SafeRedirect href={href} />;
+}
 
 export default function AuthLayout() {
   const hydrated = useStoresHydrated();
@@ -13,7 +33,7 @@ export default function AuthLayout() {
 
   if (!hydrated) return null;
   if (isAuthenticated && accessToken && refreshToken) {
-    return <SafeRedirect href="/home" />;
+    return <SignedInRedirect />;
   }
 
   return <Stack screenOptions={AUTH_STACK_OPTIONS} />;

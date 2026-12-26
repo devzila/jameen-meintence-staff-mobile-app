@@ -15,6 +15,8 @@ import { useAuth } from '@/store/auth';
 import { useOrg } from '@/store/org';
 import { SafeRedirect } from '@/components/SafeRedirect';
 import { toUserMessage } from '@/utils/errors';
+import { consumePendingTaskLink } from '@/store/pendingTaskLink';
+import { taskRoute } from '@/lib/taskLink';
 
 export default function LoginScreen() {
   const { t } = useTranslation();
@@ -48,7 +50,8 @@ export default function LoginScreen() {
     setError(null);
     try {
       await login(email.trim(), password, slug);
-      router.replace('/home');
+      const pending = await consumePendingTaskLink();
+      router.replace(pending ? taskRoute(pending.requestId) : '/home');
     } catch (err) {
       setError(toUserMessage(err, t('auth.signInFailed')));
     } finally {
