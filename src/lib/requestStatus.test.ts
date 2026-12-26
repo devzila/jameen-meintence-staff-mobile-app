@@ -15,12 +15,35 @@ function request(overrides: Partial<MaintenanceRequest> = {}): MaintenanceReques
 }
 
 describe('request actions follow the current step', () => {
-  it('offers only acknowledge on a new or reopened request', () => {
+  it('offers only acknowledge on a new request', () => {
     expect(availableActions('requested')).toEqual(['acknowledge']);
     expect(primaryAction('requested')).toBe('acknowledge');
     expect(secondaryActions('requested')).toEqual([]);
-    expect(availableActions('reopen')).toEqual(['acknowledge']);
-    expect(primaryAction('reopen')).toBe('acknowledge');
+    expect(canPerform('start', 'requested')).toBe(false);
+  });
+
+  it('offers start immediately when a reopened request is still assigned to the technician', () => {
+    const assigned = { assignedUserId: 7, staffId: 7 };
+    expect(availableActions('reopen', assigned)).toEqual(['start']);
+    expect(primaryAction('reopen', assigned)).toBe('start');
+    expect(secondaryActions('reopen', assigned)).toEqual([]);
+    expect(canPerform('acknowledge', 'reopen', assigned)).toBe(false);
+    expect(canPerform('accept', 'reopen', assigned)).toBe(false);
+  });
+
+  it('waits for office assignment when a reopened request has no technician', () => {
+    expect(availableActions('reopen')).toEqual([]);
+    expect(primaryAction('reopen')).toBeNull();
+    expect(availableActions('reopen', { assignedUserId: null, staffId: 7 })).toEqual([]);
+    expect(primaryAction('reopen', { assignedUserId: null, staffId: 7 })).toBeNull();
+    expect(canPerform('acknowledge', 'reopen', { assignedUserId: null, staffId: 7 })).toBe(false);
+    expect(canPerform('start', 'reopen', { assignedUserId: null, staffId: 7 })).toBe(false);
+  });
+
+  it('does not start a reopened request assigned to another technician', () => {
+    const other = { assignedUserId: 9, staffId: 7 };
+    expect(availableActions('reopen', other)).toEqual([]);
+    expect(primaryAction('reopen', other)).toBeNull();
   });
 
   it('offers take and pass on a new job', () => {

@@ -55,13 +55,15 @@ Home counts use `limit=1` and read `pagination.total_entries`.
 
 | Action      | Shown from            | To                                          |
 | ----------- | --------------------- | ------------------------------------------- |
-| acknowledge | requested, reopen     | acknowledged                                |
+| acknowledge | requested             | acknowledged                                |
 | accept      | assigned              | accepted                                    |
 | decline     | assigned              | requested (`decline_reason` required)       |
-| start       | accepted              | in_progress                                 |
+| start       | accepted, or reopen while still assigned to the signed-in technician | in_progress |
 | hold        | in_progress           | on_hold (`hold_reason` required)            |
 | resume      | on_hold               | in_progress                                 |
 | resolve     | in_progress           | resolved (`actual_cost` optional)           |
+
+A reopened request that is still assigned to the signed-in technician shows Start work immediately and does not ask the technician to acknowledge it again. A reopened request with no assigned technician shows no staff action and waits for the office to assign it. After that assignment the technician takes the job in the usual way. New requests and every other status keep the earlier one-step actions.
 
 Success returns `200 { message, data: request }`; an invalid transition returns `422 { message: "Cannot <event> from <status>" }`. Hold, Pass, and Resolve show that message in the sheet. Other failures show a toast. Every transition creates a `status_change` ticket update, which appears in the activity timeline.
 

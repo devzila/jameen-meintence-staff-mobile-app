@@ -94,7 +94,7 @@ export function statusQuery(
  * shows the action for the step it is on.
  */
 const TRANSITIONS: Record<RequestAction, RequestStatus[]> = {
-  acknowledge: ['requested', 'reopen'],
+  acknowledge: ['requested'],
   accept: ['assigned'],
   decline: ['assigned'],
   start: ['accepted'],
@@ -103,29 +103,60 @@ const TRANSITIONS: Record<RequestAction, RequestStatus[]> = {
   resolve: ['in_progress'],
 };
 
-export function canPerform(action: RequestAction, status: RequestStatus): boolean {
+/** Assignment and signed-in technician, used to choose the reopen step. */
+export type StaffActionContext = {
+  assignedUserId?: number | null;
+  staffId?: number | null;
+};
+
+function assignedToTechnician(context?: StaffActionContext): boolean {
+  return (
+    context?.staffId != null &&
+    context.assignedUserId != null &&
+    context.assignedUserId === context.staffId
+  );
+}
+
+export function canPerform(
+  action: RequestAction,
+  status: RequestStatus,
+  context?: StaffActionContext,
+): boolean {
+  if (status === 'reopen') {
+    return action === 'start' && assignedToTechnician(context);
+  }
   return TRANSITIONS[action].includes(status);
 }
 
-export function availableActions(status: RequestStatus): RequestAction[] {
+export function availableActions(
+  status: RequestStatus,
+  context?: StaffActionContext,
+): RequestAction[] {
   return (Object.keys(TRANSITIONS) as RequestAction[]).filter((action) =>
-    canPerform(action, status),
+    canPerform(action, status, context),
   );
 }
 
 /** The single next step a technician most likely wants for this status. */
-export function primaryAction(status: RequestStatus): RequestAction | null {
+export function primaryAction(
+  status: RequestStatus,
+  context?: StaffActionContext,
+): RequestAction | null {
   if (status === 'in_progress') return 'resolve';
   if (status === 'on_hold') return 'resume';
   if (status === 'assigned') return 'accept';
   if (status === 'accepted') return 'start';
-  if (status === 'requested' || status === 'reopen') return 'acknowledge';
+  if (status === 'requested') return 'acknowledge';
+  if (status === 'reopen') return assignedToTechnician(context) ? 'start' : null;
   return null;
 }
 
-export function secondaryActions(status: RequestStatus): RequestAction[] {
-  const primary = primaryAction(status);
-  return availableActions(status).filter((action) => action !== primary);
+export function secondaryActions(
+  status: RequestStatus,
+  context?: StaffActionContext,
+): RequestAction[] {
+  const primary = primaryAction(status, context);
+  return availableActions(status, context).filter((action) => action !== primary);
 }
 
 export function statusTone(status: RequestStatus): BadgeTone {

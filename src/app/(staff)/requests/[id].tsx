@@ -32,6 +32,7 @@ import { ActivityTimeline } from '@/components/ActivityTimeline';
 import { colors, press, radii } from '@/constants/theme';
 import { useAppFonts } from '@/lib/fonts';
 import { isSlaBreached, locationLabel, primaryAction, secondaryActions } from '@/lib/requestStatus';
+import { useAuth } from '@/store/auth';
 import {
   useAddActivity,
   useRequestActivity,
@@ -130,6 +131,7 @@ export default function RequestDetailScreen() {
   const activity = useRequestActivity(id);
   const transition = useRequestTransition(id);
   const addActivity = useAddActivity(id);
+  const staffId = useAuth((s) => s.staff?.id);
 
   const [holdOpen, setHoldOpen] = useState(false);
   const [resolveOpen, setResolveOpen] = useState(false);
@@ -227,8 +229,12 @@ export default function RequestDetailScreen() {
     );
   }
 
-  const primary = primaryAction(request.status);
-  const secondary = secondaryActions(request.status);
+  const actionContext = {
+    assignedUserId: request.assigned_user_id ?? request.assigned_user?.id ?? null,
+    staffId: staffId ?? null,
+  };
+  const primary = primaryAction(request.status, actionContext);
+  const secondary = secondaryActions(request.status, actionContext);
   const breached = isSlaBreached(request);
   const busyAction = transition.isPending ? transition.variables?.action : undefined;
 
